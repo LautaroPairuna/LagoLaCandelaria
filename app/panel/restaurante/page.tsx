@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react"
+import { ChevronLeft, ChevronRight, TriangleAlert, UsersRound } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 
@@ -87,7 +87,7 @@ export default async function PanelRestaurante({ searchParams }: PageProps<"/pan
         <PestanasDelLocal local={locales.RESTAURANTE} activa="salon" />
       </header>
 
-      <dl className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-5">
+      <dl className="mt-5 grid grid-cols-2 gap-2 md:grid-cols-5">
         {[
           { termino: "Reservas", valor: String(reservas.length) },
           { termino: "Personas esperadas", valor: String(esperadas) },
@@ -95,17 +95,17 @@ export default async function PanelRestaurante({ searchParams }: PageProps<"/pan
           { termino: "Mesas con reserva", valor: `${conReserva} de ${mesas.length}` },
           { termino: "Cuentas abiertas", valor: String(cuentasAbiertas) },
         ].map((dato) => (
-          <div key={dato.termino} className="rounded-2xl bg-white px-4 py-3 shadow-[0_8px_28px_rgba(58,42,24,0.06)]">
-            <dt className="text-xs font-bold tracking-wide text-panel-muted uppercase">{dato.termino}</dt>
-            <dd className="font-display mt-1 text-2xl tracking-tight md:text-3xl">{dato.valor}</dd>
+          <div key={dato.termino} className="rounded-2xl bg-white px-4 py-2.5 shadow-[0_8px_28px_rgba(58,42,24,0.06)]">
+            <dt className="text-[0.7rem] font-bold tracking-wide text-panel-muted uppercase">{dato.termino}</dt>
+            <dd className="text-xl font-semibold tabular-nums md:text-2xl">{dato.valor}</dd>
           </div>
         ))}
       </dl>
 
-      <section aria-label="El salón por horario" className="mt-6 rounded-3xl bg-white p-4 shadow-[0_8px_28px_rgba(58,42,24,0.06)] md:p-5">
+      <section aria-label="El salón por horario" className="mt-4 rounded-3xl bg-white p-4 shadow-[0_8px_28px_rgba(58,42,24,0.06)]">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <h2 className="font-display text-2xl tracking-tight">El salón</h2>
-          <p className="text-sm text-panel-muted">Cada fila es una mesa; tocá una reserva para ver el detalle. La franja naranja es una cuenta abierta en esa mesa.</p>
+          <h2 className="font-display text-xl tracking-tight">El salón</h2>
+          <p className="text-xs text-panel-muted">Tocá una reserva para ver el detalle. La franja naranja es una cuenta abierta.</p>
         </div>
         <Salon mesas={mesas} bloques={bloques} cuentas={cuentasPorMesa} porId={porId} horaActual={horaActual} />
       </section>
@@ -170,8 +170,8 @@ function Salon({
 }) {
   const columna = (hora: number) => hora - HORARIO_RESTAURANTE.abre + 2
   return (
-    <div className="relative -mx-4 mt-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-      <div className="grid min-w-[46rem] gap-y-1.5" style={{ gridTemplateColumns: `6.5rem repeat(${horas.length}, minmax(4rem, 1fr))` }}>
+    <div className="relative -mx-4 mt-3 overflow-x-auto px-4 md:mx-0 md:px-0">
+      <div className="grid min-w-[46rem] gap-y-1" style={{ gridTemplateColumns: `6.5rem repeat(${horas.length}, minmax(4rem, 1fr))` }}>
         <span aria-hidden />
         {horas.map((hora) => (
           <span
@@ -193,18 +193,26 @@ function Salon({
           return [
             <span
               key={`${mesa.id}-nombre`}
-              className="sticky left-0 z-20 flex h-14 flex-col justify-center bg-white pr-2"
+              className="sticky left-0 z-20 flex h-10 items-center gap-1.5 bg-white pr-2 text-sm"
               style={{ gridRow: fila + 2, gridColumn: 1 }}
             >
-              <span className="font-bold">Mesa {mesa.etiqueta}</span>
-              <span className="text-xs text-panel-muted">{mesa.capacidad} personas</span>
-              {conCuentaAbierta ? <span className="mt-0.5 w-fit rounded-full bg-[#ffeedb] px-1.5 text-[0.65rem] font-bold text-[#7a4200]">Cuenta abierta</span> : null}
+              <span className="font-bold whitespace-nowrap">Mesa {mesa.etiqueta}</span>
+              <span className="flex items-center gap-0.5 text-xs text-panel-muted" title={`${mesa.capacidad} personas`}>
+                <UsersRound className="size-3" aria-hidden />
+                {mesa.capacidad}
+                <span className="sr-only"> personas</span>
+              </span>
+              {conCuentaAbierta ? (
+                <span className="size-2 shrink-0 rounded-full bg-panel-naranja" title="Cuenta abierta">
+                  <span className="sr-only">, cuenta abierta</span>
+                </span>
+              ) : null}
             </span>,
             ...horas.map((hora) => (
               <span
                 key={`${mesa.id}-${hora}`}
                 aria-hidden
-                className={cn("h-14 border-l border-panel-line", hora === horaActual ? "bg-panel-claro/60" : fila % 2 ? "bg-panel/40" : "")}
+                className={cn("h-10 border-l border-panel-line", hora === horaActual ? "bg-panel-claro/60" : fila % 2 ? "bg-panel/40" : "")}
                 style={{ gridRow: fila + 2, gridColumn: columna(hora) }}
               />
             )),
@@ -215,7 +223,7 @@ function Salon({
                 title={`Cuenta ${cuenta.abierta ? "abierta" : "cobrada"}${cuenta.titular ? ` de ${cuenta.titular}` : ""} · ${pesos(cuenta.total)}`}
                 aria-label={`Mesa ${mesa.etiqueta}: cuenta ${cuenta.abierta ? "abierta" : "cobrada"}${cuenta.titular ? ` de ${cuenta.titular}` : ""}, ${pesos(cuenta.total)}`}
                 className={cn(
-                  "z-20 mx-0.5 mb-0.5 flex h-4 min-w-0 items-center self-end truncate rounded px-1.5 text-[0.65rem] leading-none font-bold",
+                  "z-20 mx-0.5 mb-0.5 flex h-3.5 min-w-0 items-center self-end truncate rounded px-1.5 text-[0.6rem] leading-none font-bold",
                   cuenta.abierta ? "border border-[#f0b266] bg-[#ffeedb] text-[#7a4200]" : "border border-panel-line bg-panel text-panel-muted",
                 )}
                 style={{ gridRow: fila + 2, gridColumn: `${columna(cuenta.desde)} / ${columna(cuenta.hasta)}` }}
@@ -235,16 +243,14 @@ function Salon({
                   title={`${reserva.titular} · ${reserva.personas} personas · ${textoDeHora(bloque.desde)} a ${textoDeHora(bloque.hasta)} · ${estilo.nombre}`}
                   aria-label={`Mesa ${mesa.etiqueta}, de ${textoDeHora(bloque.desde)} a ${textoDeHora(bloque.hasta)}: ${reserva.titular}, ${reserva.personas} personas, ${estilo.nombre}`}
                   className={cn(
-                    "z-10 mx-0.5 flex h-14 min-w-0 flex-col justify-center rounded-lg border-2 border-l-8 px-2 text-xs leading-tight hover:brightness-95",
+                    "z-10 mx-0.5 flex h-10 min-w-0 items-center gap-1 rounded-lg border-2 border-l-[6px] px-2 text-xs leading-none hover:brightness-95",
                     estilo.tarjeta,
                     estilo.borde,
                   )}
                   style={{ gridRow: fila + 2, gridColumn: `${columna(bloque.desde)} / ${columna(bloque.hasta)}` }}
                 >
                   <span className="truncate font-bold">{apellidoDe(reserva.titular)}</span>
-                  <span className="truncate">
-                    {reserva.personas} pers. · {estilo.nombre}
-                  </span>
+                  <span className="shrink-0 truncate">· {reserva.personas} pers.</span>
                 </a>
               )
             }),

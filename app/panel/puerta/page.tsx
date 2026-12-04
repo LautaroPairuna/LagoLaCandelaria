@@ -62,21 +62,21 @@ export default async function PanelPuerta({ searchParams }: PageProps<"/panel/pu
       <PestanasDePuerta activa="reservas" fecha={momento === "hoy" ? undefined : fecha} />
 
 
-      <div className="mt-6 space-y-4">
-        <form className="relative" role="search">
-          {momento !== "hoy" ? <input type="hidden" name="fecha" value={fecha} /> : null}
-          {enTodas ? <input type="hidden" name="todas" value="1" /> : null}
-          <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-panel-muted" aria-hidden />
-          <input
-            type="search"
-            name="q"
-            defaultValue={busqueda}
-            placeholder={`Buscar en las reservas del ${diaCorto}: N.º, código, apellido, institución, DNI o teléfono`}
-            aria-label="Buscar reserva"
-            className="h-12 w-full rounded-2xl border border-panel-line bg-white pr-4 pl-11"
-          />
-        </form>
+      <div className="mt-5 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
+          <form className="relative w-full sm:w-auto sm:min-w-64 sm:flex-1" role="search">
+            {momento !== "hoy" ? <input type="hidden" name="fecha" value={fecha} /> : null}
+            {enTodas ? <input type="hidden" name="todas" value="1" /> : null}
+            <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-panel-muted" aria-hidden />
+            <input
+              type="search"
+              name="q"
+              defaultValue={busqueda}
+              placeholder={`Buscar en las reservas del ${diaCorto}: N.º, código, apellido, institución, DNI o teléfono`}
+              aria-label="Buscar reserva"
+              className="h-11 w-full rounded-full border border-panel-line bg-white pr-4 pl-11 text-sm"
+            />
+          </form>
           <NuevaReserva hoy={hoy} puedeCobrar puedeMarcarIngreso={puedeVer(sesion.user.role, "puerta") || puedeConfirmar} feriados={feriados} precios={precios} />
           <Link href={`/panel/reservas/planilla?fecha=${fecha}`} className={botonSecundario}>
             <ClipboardList className="size-4 text-panel-tostado" aria-hidden />
@@ -85,30 +85,32 @@ export default async function PanelPuerta({ searchParams }: PageProps<"/panel/pu
           {momento !== "pasado" && !enTodas ? <AccionesMasivas aConfirmar={aConfirmar} envios={[]} puedeConfirmar={puedeConfirmar} /> : null}
         </div>
         {enTodas ? null : (
-          <nav aria-label="Filtrar por propuesta" className="flex flex-wrap gap-2">
-            {filtrosDeTipo.map((tipo) => {
-              const cantidad = tipo.id === "todas" ? sinTipo.length : sinTipo.filter((item) => modulosDe[tipo.id as Exclude<typeof tipo.id, "todas">].includes(item.modulo)).length
-              const activo = filtros.tipo === tipo.id
-              if (!cantidad && !activo && tipo.id !== "todas") return null
-              return (
-                <Link
-                  key={tipo.id}
-                  href={enlace({ tipo: tipo.id === "todas" ? null : tipo.id })}
-                  scroll={false}
-                  aria-current={activo ? "true" : undefined}
-                  className={cn(
-                    "inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold",
-                    activo ? "border-panel-verde bg-panel-verde text-white" : "border-panel-line bg-white hover:border-panel-muted",
-                  )}
-                >
-                  {tipo.nombre}
-                  <span className={cn("text-xs font-bold", activo ? "text-white/75" : "text-panel-muted")}>{cantidad}</span>
-                </Link>
-              )
-            })}
-          </nav>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-white p-2 shadow-[0_8px_28px_rgba(58,42,24,0.06)]">
+            <nav aria-label="Filtrar por propuesta" className="flex flex-wrap gap-1">
+              {filtrosDeTipo.map((tipo) => {
+                const cantidad = tipo.id === "todas" ? sinTipo.length : sinTipo.filter((item) => modulosDe[tipo.id as Exclude<typeof tipo.id, "todas">].includes(item.modulo)).length
+                const activo = filtros.tipo === tipo.id
+                if (!cantidad && !activo && tipo.id !== "todas") return null
+                return (
+                  <Link
+                    key={tipo.id}
+                    href={enlace({ tipo: tipo.id === "todas" ? null : tipo.id })}
+                    scroll={false}
+                    aria-current={activo ? "true" : undefined}
+                    className={cn(
+                      "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold",
+                      activo ? "bg-panel-verde text-white" : "hover:bg-panel",
+                    )}
+                  >
+                    {tipo.nombre}
+                    <span className={cn("rounded-full px-1.5 text-xs font-bold tabular-nums", activo ? "bg-white/20 text-white" : "bg-panel text-panel-muted")}>{cantidad}</span>
+                  </Link>
+                )
+              })}
+            </nav>
+            <FiltrosDePuerta filtros={filtros} />
+          </div>
         )}
-        {enTodas ? null : <FiltrosDePuerta filtros={filtros} />}
         <LeyendaDeEstados />
       </div>
 

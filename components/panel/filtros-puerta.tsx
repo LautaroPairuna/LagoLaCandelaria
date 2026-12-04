@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 
 import { filtrosDeEstado, filtrosDeLugar, ordenes, sinFiltros, type FiltrosDePuerta } from "@/lib/panel/filtros-puerta"
 
-const campo = "mt-1 block h-10 w-full rounded-xl border border-panel-line bg-white px-3 text-sm text-panel-ink"
+const campo = "h-9 min-w-0 flex-1 sm:flex-none rounded-full border border-panel-line bg-white pr-8 pl-3 text-sm font-semibold text-panel-ink"
 
 /// Filtrar y ordenar las reservas del día. Cada cambio va a la dirección, así la lista
 /// la arma el servidor y queda igual al recargar.
@@ -23,8 +23,11 @@ export function FiltrosDePuerta({ filtros }: { filtros: FiltrosDePuerta }) {
 
   const filtrando = filtros.estado !== "todas" || filtros.lugar !== "todos"
   const selector = (clave: keyof FiltrosDePuerta, etiqueta: string, lista: readonly { id: string; nombre: string }[]) => (
-    <label className="text-xs font-semibold text-panel-muted">
-      {etiqueta}
+    <label className="flex w-full items-center gap-1.5 text-xs font-semibold text-panel-muted sm:w-auto">
+      <span className="flex w-20 shrink-0 items-center gap-1 sm:w-auto">
+        {clave === "orden" ? <ArrowUpDown className="size-3.5" aria-hidden /> : null}
+        {etiqueta}
+      </span>
       <select value={filtros[clave]} onChange={(evento) => cambiar(clave, evento.target.value)} className={campo}>
         {lista.map((opcion) => (
           <option key={opcion.id} value={opcion.id}>
@@ -36,28 +39,11 @@ export function FiltrosDePuerta({ filtros }: { filtros: FiltrosDePuerta }) {
   )
 
   return (
-    <div className="rounded-3xl bg-white p-4 shadow-[0_8px_28px_rgba(58,42,24,0.06)]">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-        <p className="col-span-2 flex items-center gap-2 text-sm font-bold md:hidden">
-          <Filter className="size-4 text-panel-tostado" aria-hidden />
-          Filtrar y ordenar
-        </p>
-        {selector("estado", "Estado", filtrosDeEstado)}
-        {selector("lugar", "Ubicación", filtrosDeLugar)}
-        <label className="text-xs font-semibold text-panel-muted">
-          <span className="flex items-center gap-1">
-            <ArrowUpDown className="size-3.5" aria-hidden />
-            Ordenar
-          </span>
-          <select value={filtros.orden} onChange={(evento) => cambiar("orden", evento.target.value)} className={campo}>
-            {ordenes.map((opcion) => (
-              <option key={opcion.id} value={opcion.id}>
-                {opcion.nombre}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+    <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 px-1 sm:w-auto lg:ml-auto">
+      <Filter className="hidden size-4 text-panel-tostado sm:block" aria-hidden />
+      {selector("estado", "Estado", filtrosDeEstado)}
+      {selector("lugar", "Ubicación", filtrosDeLugar)}
+      {selector("orden", "Ordenar", ordenes)}
       {filtrando ? (
         <button
           type="button"
@@ -66,7 +52,7 @@ export function FiltrosDePuerta({ filtros }: { filtros: FiltrosDePuerta }) {
             for (const clave of ["estado", "lugar"]) nuevos.delete(clave)
             router.replace(`${ruta}${nuevos.size ? `?${nuevos}` : ""}`, { scroll: false })
           }}
-          className="mt-3 text-sm font-semibold text-panel-tostado underline-offset-4 hover:underline"
+          className="px-1 text-sm font-semibold text-panel-tostado underline-offset-4 hover:underline"
         >
           Quitar filtros
         </button>
