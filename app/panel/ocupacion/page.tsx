@@ -56,23 +56,33 @@ export default async function PanelOcupacion({ searchParams }: PageProps<"/panel
 
   return (
     <main className="px-4 py-6 md:px-8 md:py-8">
-      <h1 className="font-display text-3xl tracking-tight md:text-4xl">Ocupación · {nombreDelMes(mes)}</h1>
+      <h1 className="font-display text-3xl tracking-tight md:text-4xl">
+        Ocupación<span className="hidden sm:inline"> · {nombreDelMes(mes)}</span>
+      </h1>
       <p className="mt-1 text-sm text-panel-muted">Capacidad del predio: {numero.format(AFORO_DEL_PREDIO)} personas por día</p>
 
       <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <section aria-label="Calendario de ocupación" className="rounded-3xl bg-white p-3 md:p-5">
           <nav aria-label="Cambiar de mes" className="flex flex-wrap items-center gap-2">
-            <Link href={enlace(anterior)} className="inline-flex h-9 items-center gap-1 rounded-full border border-panel-naranja px-3 text-sm font-semibold text-panel-tostado hover:bg-panel-claro">
+            <Link
+              href={enlace(anterior)}
+              aria-label={`Mes anterior: ${nombreDelMes(anterior)}`}
+              className="inline-flex h-9 items-center gap-1 rounded-full border border-panel-naranja px-2.5 text-sm font-semibold text-panel-tostado hover:bg-panel-claro sm:px-3"
+            >
               <ChevronLeft className="size-4" aria-hidden />
-              {nombreDelMes(anterior).split(" ")[0]}
+              <span className="hidden sm:inline">{nombreDelMes(anterior).split(" ")[0]}</span>
             </Link>
-            <p className="px-1 font-semibold">{nombreDelMes(mes)}</p>
-            <Link href={enlace(siguiente)} className="inline-flex h-9 items-center gap-1 rounded-full border border-panel-naranja px-3 text-sm font-semibold text-panel-tostado hover:bg-panel-claro">
-              {nombreDelMes(siguiente).split(" ")[0]}
+            <p className="flex-1 px-1 text-center font-semibold sm:flex-none">{nombreDelMes(mes)}</p>
+            <Link
+              href={enlace(siguiente)}
+              aria-label={`Mes siguiente: ${nombreDelMes(siguiente)}`}
+              className="inline-flex h-9 items-center gap-1 rounded-full border border-panel-naranja px-2.5 text-sm font-semibold text-panel-tostado hover:bg-panel-claro sm:px-3"
+            >
+              <span className="hidden sm:inline">{nombreDelMes(siguiente).split(" ")[0]}</span>
               <ChevronRight className="size-4" aria-hidden />
             </Link>
             {dia !== hoy ? (
-              <Link href={enlace(hoy.slice(0, 7), hoy)} className="ml-auto text-sm font-semibold text-panel-tostado underline-offset-4 hover:underline">
+              <Link href={enlace(hoy.slice(0, 7), hoy)} className="w-full text-center text-sm font-semibold sm:ml-auto sm:w-auto text-panel-tostado underline-offset-4 hover:underline">
                 Ir a hoy
               </Link>
             ) : null}

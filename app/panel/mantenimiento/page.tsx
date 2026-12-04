@@ -22,7 +22,7 @@ export default async function Mantenimiento() {
     <main className="px-4 py-6 md:px-8 md:py-8">
       <h1 className="font-display text-3xl tracking-tight md:text-4xl">Mantenimiento</h1>
       <p className="mt-1 text-sm text-panel-muted">Las tareas del predio y los vencimientos. Lo que vence en los próximos {DIAS_DE_AVISO} días aparece en Hoy.</p>
-      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <Tareas tareas={ordenadas.map(({ id, tarea, lugar, prioridad, aCargo, estado }) => ({ id, tarea, lugar, prioridad, aCargo, estado }))} />
         <Vencimientos hoy={hoyEnElPredio()} vencimientos={vencimientos.map(({ id, nombre, vence }) => ({ id, nombre, vence: deFechaDb(vence) }))} />
       </div>

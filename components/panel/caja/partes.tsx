@@ -89,17 +89,17 @@ export function SelectorDePeriodo({ ruta, hoy, desde, hasta, extras = {} }: { ru
           </Link>
         ))}
       </nav>
-      <form action={ruta} className="flex flex-wrap items-end gap-2">
+      <form action={ruta} className="grid w-full grid-cols-[1fr_1fr_auto] items-end gap-2 md:flex md:w-auto">
         {Object.entries(extras).map(([clave, valor]) => (
           <input key={clave} type="hidden" name={clave} value={valor} />
         ))}
-        <label className="text-xs font-semibold text-panel-muted">
+        <label className="min-w-0 text-xs font-semibold text-panel-muted">
           Desde
-          <input type="date" name="desde" defaultValue={desde} className="mt-1 block h-10 rounded-xl border border-panel-line bg-white px-3 text-sm text-panel-ink" />
+          <input type="date" name="desde" defaultValue={desde} className="mt-1 block h-10 w-full min-w-0 rounded-xl border border-panel-line bg-white px-2 text-sm text-panel-ink md:px-3" />
         </label>
-        <label className="text-xs font-semibold text-panel-muted">
+        <label className="min-w-0 text-xs font-semibold text-panel-muted">
           Hasta
-          <input type="date" name="hasta" defaultValue={hasta} className="mt-1 block h-10 rounded-xl border border-panel-line bg-white px-3 text-sm text-panel-ink" />
+          <input type="date" name="hasta" defaultValue={hasta} className="mt-1 block h-10 w-full min-w-0 rounded-xl border border-panel-line bg-white px-2 text-sm text-panel-ink md:px-3" />
         </label>
         <button type="submit" className="h-10 rounded-full border border-panel-line bg-white px-4 text-sm font-semibold hover:border-panel-muted">
           Ver

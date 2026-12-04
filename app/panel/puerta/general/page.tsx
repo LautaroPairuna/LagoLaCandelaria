@@ -122,7 +122,7 @@ export default async function GeneralDePuerta({ searchParams }: PageProps<"/pane
 
       <Alertas alertas={alertas} />
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-2">
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-2">
         <Bloque titulo="Personas" icono={Users} color="personas" detalle={`${numero.format(esperadas)} esperadas en ${numero.format(reservas.length)} ${reservas.length === 1 ? "grupo" : "grupos"}`}>
           <Barra
             partes={[

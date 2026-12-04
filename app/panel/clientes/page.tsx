@@ -59,15 +59,15 @@ export default async function Confirmaciones({ searchParams }: PageProps<"/panel
         </nav>
       </EncabezadoDeClientes>
 
-      <dl className="mt-5 grid grid-cols-3 gap-3 sm:max-w-xl">
+      <dl className="mt-5 grid grid-cols-3 gap-2 sm:max-w-xl md:gap-3">
         {[
           { termino: "Sin respuesta", valor: cuenta(null) },
           { termino: "Confirmaron", valor: cuenta("CONFIRMO") },
           { termino: "No vienen", valor: cuenta("CANCELO") },
         ].map((dato) => (
-          <div key={dato.termino} className={cn("rounded-2xl bg-white px-4 py-3", sombra)}>
-            <dt className="text-xs font-bold tracking-wide text-panel-muted uppercase">{dato.termino}</dt>
-            <dd className="font-display mt-1 text-3xl tabular-nums">{dato.valor}</dd>
+          <div key={dato.termino} className={cn("min-w-0 rounded-2xl bg-white px-3 py-2.5 md:px-4 md:py-3", sombra)}>
+            <dt className="text-[0.65rem] leading-tight font-bold tracking-wide text-panel-muted uppercase md:text-xs">{dato.termino}</dt>
+            <dd className="font-display mt-1 text-2xl tabular-nums md:text-3xl">{dato.valor}</dd>
           </div>
         ))}
       </dl>

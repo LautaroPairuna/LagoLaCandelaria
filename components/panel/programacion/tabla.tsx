@@ -72,7 +72,54 @@ export function TablaDeProgramacion({ inicial, version }: { inicial: Programacio
             <ExternalLink className="size-4" aria-hidden />
           </a>
         </div>
-        <div className="mt-4 overflow-x-auto">
+        {/* On small screens each activity is a card; from md up, a table. */}
+        <ul className="mt-2 md:hidden">
+          {programacion.actividades.map((actividad, indice) => {
+            const nuevoGrupo = indice === 0 || programacion.actividades[indice - 1].grupo !== actividad.grupo
+            return (
+              <Fragment key={actividad.nombre}>
+                {nuevoGrupo ? <li className="pt-4 pb-1 text-xs font-bold tracking-wide text-panel-muted">{actividad.grupo.toUpperCase()}</li> : null}
+                <li className={cn("border-t border-panel-line py-3", !actividad.habilitada && "text-panel-muted")}>
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="font-semibold">{actividad.nombre}</p>
+                    <BotonDeEstado actividad={actividad} onCambiar={(cambios, aviso) => cambiar(indice, cambios, aviso)} />
+                  </div>
+                  <p className="mt-0.5 text-sm text-panel-muted">
+                    {textoDeDias(actividad.dias)} · {textoDeHorario(actividad)}
+                  </p>
+                  <fieldset className="mt-2">
+                    <legend className="text-xs font-semibold text-panel-muted">Incluida en la entrada de</legend>
+                    <div className="mt-1 flex flex-wrap gap-1.5">
+                      {PROPUESTAS_DE_ACTIVIDAD.map((propuesta) => {
+                        const incluida = actividad.propuestas.includes(propuesta.id)
+                        return (
+                          <label
+                            key={propuesta.id}
+                            className={cn("flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm", incluida ? "border-panel-verde bg-[#e8f0ea] font-semibold" : "border-panel-line")}
+                          >
+                            <input type="checkbox" checked={incluida} className="size-4 accent-panel-verde" onChange={() => cambiar(indice, ...alternarPropuesta(actividad, propuesta))} />
+                            {propuesta.nombre}
+                          </label>
+                        )
+                      })}
+                    </div>
+                  </fieldset>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <SelectorDeEdades actividad={actividad} onCambiar={(cambios, aviso) => cambiar(indice, cambios, aviso)} />
+                    <button type="button" className="text-sm font-semibold whitespace-nowrap text-panel-tostado underline-offset-4 hover:underline" onClick={() => setEditando(actividad.nombre)}>
+                      Días y horarios
+                    </button>
+                  </div>
+                </li>
+              </Fragment>
+            )
+          })}
+          <li className="border-t-2 border-panel-line pt-3 text-sm">
+            <span className="font-bold">Actividades incluidas: </span>
+            {PROPUESTAS_DE_ACTIVIDAD.map((propuesta) => `${propuesta.nombre} ${totales[propuesta.id]}`).join(" · ")}
+          </li>
+        </ul>
+        <div className="mt-4 hidden overflow-x-auto md:block">
           <table className="w-full min-w-[60rem] text-sm">
             <thead>
               <tr className="text-xs font-bold text-panel-muted">
@@ -111,16 +158,7 @@ export function TablaDeProgramacion({ inicial, version }: { inicial: Programacio
                     <tr className={cn("border-t border-panel-line", !actividad.habilitada && "text-panel-muted")}>
                       <th scope="row" className="py-2.5 pr-3 text-left font-semibold">{actividad.nombre}</th>
                       <td className="py-2.5 pr-3 text-center">
-                        <button
-                          type="button"
-                          aria-pressed={actividad.habilitada}
-                          className={cn("rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap", actividad.habilitada ? "bg-panel-verde text-white" : "border border-panel-line bg-white text-panel-muted")}
-                          onClick={() =>
-                            cambiar(indice, { habilitada: !actividad.habilitada }, actividad.habilitada ? `${actividad.nombre} quedó en pausa: no se ve en la web.` : `${actividad.nombre} quedó habilitada: se ve en la web.`)
-                          }
-                        >
-                          {actividad.habilitada ? "Habilitada" : "En pausa"}
-                        </button>
+                        <BotonDeEstado actividad={actividad} onCambiar={(cambios, aviso) => cambiar(indice, cambios, aviso)} />
                       </td>
                       {PROPUESTAS_DE_ACTIVIDAD.map((propuesta) => {
                         const incluida = actividad.propuestas.includes(propuesta.id)
@@ -131,13 +169,7 @@ export function TablaDeProgramacion({ inicial, version }: { inicial: Programacio
                               checked={incluida}
                               aria-label={`${actividad.nombre} en ${propuesta.nombre}`}
                               className="size-4 accent-panel-verde"
-                              onChange={() =>
-                                cambiar(
-                                  indice,
-                                  { propuestas: incluida ? actividad.propuestas.filter((id) => id !== propuesta.id) : [...actividad.propuestas, propuesta.id] },
-                                  `${actividad.nombre} ${incluida ? "ya no entra" : "entra"} en ${propuesta.nombre}.`,
-                                )
-                              }
+                              onChange={() => cambiar(indice, ...alternarPropuesta(actividad, propuesta))}
                             />
                           </td>
                         )
@@ -145,16 +177,7 @@ export function TablaDeProgramacion({ inicial, version }: { inicial: Programacio
                       <td className="py-2.5 pr-3 text-panel-muted">{textoDeDias(actividad.dias)}</td>
                       <td className="py-2.5 pr-3 text-panel-muted">{textoDeHorario(actividad)}</td>
                       <td className="py-2.5 pr-3">
-                        <select
-                          value={actividad.edades}
-                          aria-label={`Edades de ${actividad.nombre}`}
-                          className="h-9 rounded-lg border border-panel-line bg-white px-2 text-sm"
-                          onChange={(evento) => cambiar(indice, { edades: evento.target.value as ActividadProgramada["edades"] }, `Edades de ${actividad.nombre}: ${evento.target.value.toLowerCase()}.`)}
-                        >
-                          {EDADES.map((edad) => (
-                            <option key={edad}>{edad}</option>
-                          ))}
-                        </select>
+                        <SelectorDeEdades actividad={actividad} onCambiar={(cambios, aviso) => cambiar(indice, cambios, aviso)} />
                       </td>
                       <td className="py-2.5 text-right">
                         <button type="button" className="text-sm font-semibold whitespace-nowrap text-panel-tostado underline-offset-4 hover:underline" onClick={() => setEditando(actividad.nombre)}>
@@ -206,6 +229,45 @@ export function TablaDeProgramacion({ inicial, version }: { inicial: Programacio
         />
       ) : null}
     </fieldset>
+  )
+}
+
+type Cambiar = (cambios: Partial<ActividadProgramada>, aviso: string) => void
+
+function alternarPropuesta(actividad: ActividadProgramada, propuesta: (typeof PROPUESTAS_DE_ACTIVIDAD)[number]): [Partial<ActividadProgramada>, string] {
+  const incluida = actividad.propuestas.includes(propuesta.id)
+  return [
+    { propuestas: incluida ? actividad.propuestas.filter((id) => id !== propuesta.id) : [...actividad.propuestas, propuesta.id] },
+    `${actividad.nombre} ${incluida ? "ya no entra" : "entra"} en ${propuesta.nombre}.`,
+  ]
+}
+
+function BotonDeEstado({ actividad, onCambiar }: { actividad: ActividadProgramada; onCambiar: Cambiar }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={actividad.habilitada}
+      aria-label={`${actividad.nombre}: ${actividad.habilitada ? "habilitada" : "en pausa"}`}
+      className={cn("shrink-0 rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap", actividad.habilitada ? "bg-panel-verde text-white" : "border border-panel-line bg-white text-panel-muted")}
+      onClick={() => onCambiar({ habilitada: !actividad.habilitada }, actividad.habilitada ? `${actividad.nombre} quedó en pausa: no se ve en la web.` : `${actividad.nombre} quedó habilitada: se ve en la web.`)}
+    >
+      {actividad.habilitada ? "Habilitada" : "En pausa"}
+    </button>
+  )
+}
+
+function SelectorDeEdades({ actividad, onCambiar }: { actividad: ActividadProgramada; onCambiar: Cambiar }) {
+  return (
+    <select
+      value={actividad.edades}
+      aria-label={`Edades de ${actividad.nombre}`}
+      className="h-9 min-w-0 rounded-lg border border-panel-line bg-white px-2 text-sm"
+      onChange={(evento) => onCambiar({ edades: evento.target.value as ActividadProgramada["edades"] }, `Edades de ${actividad.nombre}: ${evento.target.value.toLowerCase()}.`)}
+    >
+      {EDADES.map((edad) => (
+        <option key={edad}>{edad}</option>
+      ))}
+    </select>
   )
 }
 

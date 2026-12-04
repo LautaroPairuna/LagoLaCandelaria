@@ -1,7 +1,7 @@
 "use client"
 
 import { Plus } from "lucide-react"
-import { useState, useTransition, type FormEvent } from "react"
+import { useState, useTransition, type FormEvent, type TransitionStartFunction } from "react"
 
 import { avanzarTarea, borrarTarea, guardarTarea } from "@/app/panel/mantenimiento/acciones"
 import { confirmar } from "@/components/panel/confirmador"
@@ -38,50 +38,73 @@ export function Tareas({ tareas }: { tareas: TareaVista[] }) {
       {tareas.length === 0 ? (
         <p className="mt-6 rounded-2xl bg-panel px-4 py-6 text-center text-sm text-panel-muted">No hay tareas cargadas. Sumá la primera con «Agregar tarea».</p>
       ) : (
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[40rem] text-sm">
-            <thead>
-              <tr className="border-b border-panel-line text-left text-xs font-bold text-panel-muted">
-                <th scope="col" className="py-2 pr-3">Tarea</th>
-                <th scope="col" className="py-2 pr-3">Dónde</th>
-                <th scope="col" className="py-2 pr-3">Prioridad</th>
-                <th scope="col" className="py-2 pr-3">A cargo</th>
-                <th scope="col" className="py-2">Estado</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-panel-line">
-              {tareas.map((tarea) => (
-                <tr key={tarea.id} className={cn(tarea.estado === "HECHO" && "text-panel-muted")}>
-                  <th scope="row" className="py-3 pr-3 text-left font-semibold">
-                    <button type="button" className="text-left underline-offset-4 hover:underline" onClick={() => setEditando(tarea)}>
-                      {tarea.tarea}
-                    </button>
-                  </th>
-                  <td className="py-3 pr-3">{tarea.lugar || "—"}</td>
-                  <td className="py-3 pr-3">
-                    <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", colorDePrioridad[tarea.prioridad])}>{nombreDePrioridad[tarea.prioridad]}</span>
-                  </td>
-                  <td className="py-3 pr-3">{tarea.aCargo || "—"}</td>
-                  <td className="py-3">
-                    <button
-                      type="button"
-                      disabled={pendiente}
-                      aria-label={`${nombreDeEstado[tarea.estado]}. Tocá para pasarla al estado siguiente`}
-                      className={cn("rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap disabled:opacity-60", colorDeEstado[tarea.estado])}
-                      onClick={() => iniciar(async () => void (await conAviso(() => avanzarTarea(tarea.id), `Listo, «${tarea.tarea}» cambió de estado.`)))}
-                    >
-                      {nombreDeEstado[tarea.estado]}
-                    </button>
-                  </td>
+        <>
+          {/* On small screens each task is a card; from md up, a table. */}
+          <ul className="mt-4 divide-y divide-panel-line md:hidden">
+            {tareas.map((tarea) => (
+              <li key={tarea.id} className={cn("py-3", tarea.estado === "HECHO" && "text-panel-muted")}>
+                <button type="button" className="text-left font-semibold underline-offset-4 hover:underline" onClick={() => setEditando(tarea)}>
+                  {tarea.tarea}
+                </button>
+                {tarea.lugar || tarea.aCargo ? <p className="mt-0.5 text-sm text-panel-muted">{[tarea.lugar, tarea.aCargo].filter(Boolean).join(" · ")}</p> : null}
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", colorDePrioridad[tarea.prioridad])}>Prioridad {nombreDePrioridad[tarea.prioridad].toLowerCase()}</span>
+                  <BotonDeEstado tarea={tarea} pendiente={pendiente} iniciar={iniciar} />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 hidden overflow-x-auto md:block">
+            <table className="w-full min-w-[40rem] text-sm">
+              <thead>
+                <tr className="border-b border-panel-line text-left text-xs font-bold text-panel-muted">
+                  <th scope="col" className="py-2 pr-3">Tarea</th>
+                  <th scope="col" className="py-2 pr-3">Dónde</th>
+                  <th scope="col" className="py-2 pr-3">Prioridad</th>
+                  <th scope="col" className="py-2 pr-3">A cargo</th>
+                  <th scope="col" className="py-2">Estado</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-panel-line">
+                {tareas.map((tarea) => (
+                  <tr key={tarea.id} className={cn(tarea.estado === "HECHO" && "text-panel-muted")}>
+                    <th scope="row" className="py-3 pr-3 text-left font-semibold">
+                      <button type="button" className="text-left underline-offset-4 hover:underline" onClick={() => setEditando(tarea)}>
+                        {tarea.tarea}
+                      </button>
+                    </th>
+                    <td className="py-3 pr-3">{tarea.lugar || "—"}</td>
+                    <td className="py-3 pr-3">
+                      <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", colorDePrioridad[tarea.prioridad])}>{nombreDePrioridad[tarea.prioridad]}</span>
+                    </td>
+                    <td className="py-3 pr-3">{tarea.aCargo || "—"}</td>
+                    <td className="py-3">
+                      <BotonDeEstado tarea={tarea} pendiente={pendiente} iniciar={iniciar} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {editando ? <EditarTarea key={editando === "nueva" ? "nueva" : editando.id} tarea={editando === "nueva" ? null : editando} onCerrar={() => setEditando(null)} /> : null}
     </section>
+  )
+}
+
+function BotonDeEstado({ tarea, pendiente, iniciar }: { tarea: TareaVista; pendiente: boolean; iniciar: TransitionStartFunction }) {
+  return (
+    <button
+      type="button"
+      disabled={pendiente}
+      aria-label={`${nombreDeEstado[tarea.estado]}. Tocá para pasarla al estado siguiente`}
+      className={cn("rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap disabled:opacity-60", colorDeEstado[tarea.estado])}
+      onClick={() => iniciar(async () => void (await conAviso(() => avanzarTarea(tarea.id), `Listo, «${tarea.tarea}» cambió de estado.`)))}
+    >
+      {nombreDeEstado[tarea.estado]}
+    </button>
   )
 }
 

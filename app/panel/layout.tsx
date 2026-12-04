@@ -37,9 +37,9 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
       <aside className="print:hidden sticky top-0 z-30 flex flex-col gap-3 bg-panel-verde px-3 py-3 text-white lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 lg:gap-4 lg:px-4 lg:py-6">
         <div className="flex shrink-0 items-center gap-1">
           <Link href="/panel" className="flex min-w-0 items-center gap-3 rounded-xl p-1 hover:bg-white/5">
-            <LogoMark className="size-10 shrink-0 lg:size-11" />
+            <LogoMark className="size-9 shrink-0 lg:size-11" />
             <span>
-              <span className="font-display block text-lg leading-tight">
+              <span className="font-display block text-base leading-tight whitespace-nowrap lg:text-lg lg:whitespace-normal">
                 Lago La <br className="hidden lg:block" />
                 Candelaria
               </span>

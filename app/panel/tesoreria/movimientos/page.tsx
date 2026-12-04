@@ -37,13 +37,13 @@ export default async function MovimientosDeTesoreria({ searchParams }: PageProps
       <PestanasDeTesoreria activa="movimientos" desde={desde} hasta={hasta} />
       <SelectorDePeriodo ruta="/panel/tesoreria/movimientos" hoy={hoy} desde={desde} hasta={hasta} extras={tipo ? { tipo } : {}} />
 
-      <nav aria-label="Tipo" className="mt-6 flex flex-wrap gap-2 text-sm">
+      <nav aria-label="Tipo" className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 text-sm md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0">
         {[null, ...tipos].map((item) => (
           <Link
             key={item ?? "todos"}
             href={enlace(item)}
             aria-current={item === tipo ? "page" : undefined}
-            className={cn("rounded-full border border-panel-line px-4 py-2 font-semibold", item === tipo ? "border-panel-verde bg-panel-verde text-white" : "bg-white hover:border-panel-muted")}
+            className={cn("shrink-0 rounded-full border border-panel-line px-4 py-2 font-semibold", item === tipo ? "border-panel-verde bg-panel-verde text-white" : "bg-white hover:border-panel-muted")}
           >
             {item ? nombreDeTipo[item] : "Todos"}
           </Link>
