@@ -1,4 +1,3 @@
-import { resumenDeAsistencia } from "@/lib/panel/asistencia"
 import { totalesPorForma } from "@/lib/panel/cobros"
 import { aFechaDb, deFechaDb, fechasEntre, sumarDiasIso } from "@/lib/predio/fechas"
 import { unidadesDelTipo } from "@/lib/predio/inventario"
@@ -129,29 +128,17 @@ export async function reportes(periodo: Periodo) {
   }
 }
 
-export async function resumenDelDia(hoy: string) {
-  const [llegadas, pagos, pendientes, ocupaciones] = await Promise.all([
-    db().reserva.findMany({
-      where: { estado: { not: "CANCELADA" }, desde: { lte: aFechaDb(hoy) }, hasta: { gte: aFechaDb(hoy) } },
-      select: {
-        adultos: true,
-        menores: true,
-        sinCargo: true,
-        hasta: true,
-        ingresoEn: true,
-        salidaEn: true,
-        adultosAdentro: true,
-        menoresAdentro: true,
-        personas: { select: { ingresoEn: true, salidaEn: true } },
-      },
-    }),
-    db().pago.findMany({ where: { fecha: aFechaDb(hoy) }, select: { forma: true, importe: true } }),
-    db().reserva.count({ where: { estado: "PENDIENTE", hasta: { gte: aFechaDb(hoy) } } }),
-    db().ocupacion.findMany({ where: { fecha: aFechaDb(hoy) }, select: { unidadId: true } }),
-  ])
+/// Lo cobrado en el día, por forma de pago.
+export async function cobradoDelDia(hoy: string) {
+  const pagos = await db().pago.findMany({ where: { fecha: aFechaDb(hoy) }, select: { forma: true, importe: true } })
+  return totalesPorForma(pagos)
+}
 
+/// Cuántos lugares de cada tipo están tomados en el día.
+export async function ocupacionDelDia(hoy: string) {
+  const ocupaciones = await db().ocupacion.findMany({ where: { fecha: aFechaDb(hoy) }, select: { unidadId: true } })
   const tomadas = new Set(ocupaciones.map((fila) => fila.unidadId))
-  const ocupacion = (
+  return (
     [
       ["Parrillas y quinchos", ["PARRILLA", "QUINCHO"]],
       ["Gazebos y palapas", ["GAZEBO", "PALAPA"]],
@@ -161,14 +148,4 @@ export async function resumenDelDia(hoy: string) {
     const unidades = unidadesDelTipo(...tipos)
     return { nombre, ocupadas: unidades.filter((unidad) => tomadas.has(unidad.id)).length, total: unidades.length }
   })
-
-  const personas = (fila: { adultos: number; menores: number; sinCargo: number }) => fila.adultos + fila.menores + fila.sinCargo
-  return {
-    grupos: llegadas.length,
-    esperadas: llegadas.reduce((suma, fila) => suma + personas(fila), 0),
-    adentro: llegadas.reduce((suma, fila) => suma + resumenDeAsistencia({ ...fila, hasta: deFechaDb(fila.hasta) }, hoy).adentro, 0),
-    caja: totalesPorForma(pagos),
-    pendientes,
-    ocupacion,
-  }
 }

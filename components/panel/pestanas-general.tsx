@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation"
 import { cn } from "cn"
 
 const pestanas = [
-  { href: "/panel/general", nombre: "Resumen y reportes" },
+  { href: "/panel/general", nombre: "Reportes" },
   { href: "/panel/general/actividad", nombre: "Actividad del equipo" },
   { href: "/panel/general/precios", nombre: "Precios" },
   { href: "/panel/general/ajustes", nombre: "Ajustes de la web" },
