@@ -122,7 +122,7 @@ export function EstadoEditable({
         aria-label={`Estado de la reserva ${codigo}: ${estilo.nombre}. Cambiar`}
         disabled={pendiente}
         onClick={(evento) => setPosicion(abierto ? null : posicionDelMenu(evento.currentTarget))}
-        className={cn("inline-flex h-9 items-center gap-1 rounded-full px-3 text-sm font-bold whitespace-nowrap ring-offset-2 hover:ring-2 hover:ring-panel-ink/20 disabled:opacity-60", estilo.insignia)}
+        className={cn("inline-flex h-9 items-center gap-1 rounded-full px-3 text-sm font-bold whitespace-nowrap ring-offset-2 hover:ring-2 hover:ring-panel-verde/20 disabled:opacity-60", estilo.insignia)}
       >
         {pendiente ? "Guardando…" : estilo.nombre}
         <ChevronDown className="size-4" aria-hidden />

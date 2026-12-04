@@ -92,7 +92,7 @@ export function AsistenciaDelGrupo({
             <Button
               type="button"
               disabled={pendiente}
-              className="h-10 bg-panel-ink px-4 text-white hover:bg-panel-tostado"
+              className="h-10 bg-panel-verde px-4 text-white hover:bg-panel-tostado"
               onClick={() => mover("ingreso")}
             >
               {pendientes === integrantes.length
@@ -150,7 +150,7 @@ export function AsistenciaDelGrupo({
                         <button
                           type="button"
                           disabled={pendiente}
-                          className="h-9 rounded-full bg-panel-ink px-3.5 text-xs font-bold text-white hover:bg-panel-tostado"
+                          className="h-9 rounded-full bg-panel-verde px-3.5 text-xs font-bold text-white hover:bg-panel-tostado"
                           onClick={() =>
                             mover(
                               "ingreso",
@@ -227,7 +227,7 @@ export function AsistenciaDelGrupo({
                           <button
                             type="button"
                             disabled={pendiente}
-                            className="h-9 rounded-full bg-panel-ink px-3.5 text-xs font-bold text-white hover:bg-panel-tostado"
+                            className="h-9 rounded-full bg-panel-verde px-3.5 text-xs font-bold text-white hover:bg-panel-tostado"
                             onClick={() =>
                               mover(
                                 "ingreso",

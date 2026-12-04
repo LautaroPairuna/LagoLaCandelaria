@@ -15,9 +15,8 @@ export default async function SitioWeb() {
   const cambios = await ultimosCambios()
   return (
     <main className="px-4 py-6 md:px-8 md:py-8">
-      <p className="text-xs font-bold tracking-[0.16em] text-panel-naranja uppercase">Sitio web</p>
-      <h1 className="font-display mt-2 text-3xl tracking-tight md:text-4xl">Lo que se ve en la página</h1>
-      <p className="mt-2 max-w-2xl text-sm text-panel-muted">Elegí qué parte querés cambiar. Lo que guardes se ve en la página al instante.</p>
+      <h1 className="font-display text-3xl tracking-tight md:text-4xl">Sitio web</h1>
+      <p className="mt-1 max-w-2xl text-sm text-panel-muted">Lo que se ve en la página. Elegí qué parte cambiar: lo que guardes se ve al instante.</p>
 
       {(Object.keys(grupos) as Grupo[]).map((grupo) => (
         <section key={grupo} aria-labelledby={`grupo-${grupo}`} className="mt-8">

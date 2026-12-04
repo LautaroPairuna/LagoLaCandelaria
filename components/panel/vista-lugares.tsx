@@ -48,18 +48,19 @@ export async function VistaDeLugares({ params, ruta, arriba }: { params: Params;
     <main className="px-4 py-6 md:px-8 md:py-8">
       <header>
         <div className="flex items-center justify-between gap-3 md:justify-start md:gap-4">
-          <p className="text-xs font-bold tracking-[0.16em] text-panel-naranja uppercase">Ocupación por lugar</p>
+          <h1 className="font-display text-3xl tracking-tight md:text-4xl">Ocupación por lugar</h1>
           {fecha !== hoy ? (
             <Link href={enlace(hoy, zona)} className="shrink-0 rounded-full border border-panel-line bg-white px-3 py-1 text-sm font-semibold hover:border-panel-muted">
               Hoy
             </Link>
           ) : null}
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-x-1 gap-y-2 md:mt-2 md:gap-x-2">
+        <p className="mt-1 text-sm text-panel-muted">Qué lugares están ocupados cada día.</p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-2 md:gap-x-2">
           <Link href={enlace(sumarDiasIso(fecha, -1), zona)} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-panel-line md:size-11" aria-label="Día anterior">
             <ChevronLeft className="size-5" aria-hidden />
           </Link>
-          <h1 className="font-display min-w-0 text-center text-2xl leading-tight tracking-tight md:text-4xl">{fechaLargaPanel(fecha)}</h1>
+          <p className="min-w-0 text-center text-lg font-semibold">{fechaLargaPanel(fecha)}</p>
           <Link href={enlace(sumarDiasIso(fecha, 1), zona)} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-panel-line md:size-11" aria-label="Día siguiente">
             <ChevronRight className="size-5" aria-hidden />
           </Link>
@@ -86,7 +87,7 @@ export async function VistaDeLugares({ params, ruta, arriba }: { params: Params;
               aria-current={activa ? "true" : undefined}
               className={cn(
                 "flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold",
-                activa ? "border-panel-ink bg-panel-ink text-white" : "border-panel-line bg-white hover:border-panel-muted",
+                activa ? "border-panel-verde bg-panel-verde text-white" : "border-panel-line bg-white hover:border-panel-muted",
               )}
             >
               {item.nombre}
@@ -134,7 +135,7 @@ export async function VistaDeLugares({ params, ruta, arriba }: { params: Params;
         </div>
 
         {elegida ? (
-          <Link href={enlace(fecha, zona)} scroll={false} aria-label="Cerrar el detalle" className="fixed inset-0 z-30 bg-panel-ink/30 lg:hidden" />
+          <Link href={enlace(fecha, zona)} scroll={false} aria-label="Cerrar el detalle" className="fixed inset-0 z-30 bg-panel-verde/30 lg:hidden" />
         ) : null}
         {elegida ? (
           <aside
@@ -171,7 +172,7 @@ function Lugar({ unidad, reservas, elegida, href }: { unidad: UnidadPredio; rese
         !reserva && "border-panel-line bg-white text-panel-ink hover:border-panel-muted",
         reserva && confirmada && "border-panel-naranja bg-panel-naranja text-white hover:bg-panel-tostado",
         reserva && !confirmada && "border-dashed border-panel-ambar bg-panel-claro text-panel-ink hover:bg-[#f3d3a8]",
-        elegida && "ring-2 ring-panel-ink ring-offset-2",
+        elegida && "ring-2 ring-panel-verde ring-offset-2",
       )}
     >
       <span className="text-base leading-none font-bold">{unidad.etiqueta}</span>
@@ -235,7 +236,7 @@ function ReservaDelLugar({ reserva, conTitular }: { reserva: ReservaEnLugar; con
       </dl>
       <Link
         href={`/panel/reservas/${reserva.id}`}
-        className="mt-4 flex h-11 items-center justify-center rounded-full bg-panel-ink px-5 text-sm font-semibold text-white hover:bg-panel-tostado"
+        className="mt-4 flex h-11 items-center justify-center rounded-full bg-panel-verde px-5 text-sm font-semibold text-white hover:bg-panel-tostado"
       >
         Ver la reserva completa
       </Link>

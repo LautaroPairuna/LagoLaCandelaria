@@ -101,7 +101,7 @@ function Formulario({ plantilla, tipo, onListo }: { plantilla?: Plantilla; tipo:
         <p className="mt-2 rounded-2xl bg-[#e7fbe9] px-3 py-2 whitespace-pre-wrap">{armarMensaje(texto, ejemplo) || "—"}</p>
       </details>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <button type="submit" disabled={pendiente || !cambiado} className="h-10 rounded-full bg-panel-ink px-5 text-sm font-bold text-white hover:bg-panel-tostado disabled:opacity-50">
+        <button type="submit" disabled={pendiente || !cambiado} className="h-10 rounded-full bg-panel-verde px-5 text-sm font-bold text-white hover:bg-panel-tostado disabled:opacity-50">
           {pendiente ? "Guardando…" : "Guardar"}
         </button>
         {plantilla ? (

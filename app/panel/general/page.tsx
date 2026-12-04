@@ -130,7 +130,7 @@ export default async function PanelGeneral({ searchParams }: PageProps<"/panel/g
               aria-current={activo === opcion.id ? "true" : undefined}
               className={cn(
                 "rounded-full border px-4 py-2 text-sm font-semibold",
-                activo === opcion.id ? "border-panel-ink bg-panel-ink text-white" : "border-panel-line bg-white hover:border-panel-muted",
+                activo === opcion.id ? "border-panel-verde bg-panel-verde text-white" : "border-panel-line bg-white hover:border-panel-muted",
               )}
             >
               {opcion.nombre}
@@ -145,7 +145,7 @@ export default async function PanelGeneral({ searchParams }: PageProps<"/panel/g
               Hasta
               <input type="date" name="hasta" defaultValue={periodo.hasta} className="mt-1 block h-10 rounded-lg border border-panel-line bg-white px-2 text-sm text-panel-ink" />
             </label>
-            <button type="submit" className={cn("h-10 rounded-full border px-4 text-sm font-semibold", activo === "otro" ? "border-panel-ink bg-panel-ink text-white" : "border-panel-line bg-white")}>
+            <button type="submit" className={cn("h-10 rounded-full border px-4 text-sm font-semibold", activo === "otro" ? "border-panel-verde bg-panel-verde text-white" : "border-panel-line bg-white")}>
               Aplicar
             </button>
           </form>

@@ -70,7 +70,7 @@ export function Confirmador() {
               type="button"
               autoFocus
               onClick={() => cerrar(true)}
-              className={cn("h-11 rounded-full px-5 text-sm font-bold text-white", pedido.peligro ? "bg-[#c62828] hover:bg-[#a32020]" : "bg-panel-ink hover:bg-panel-tostado")}
+              className={cn("h-11 rounded-full px-5 text-sm font-bold text-white", pedido.peligro ? "bg-[#c62828] hover:bg-[#a32020]" : "bg-panel-verde hover:bg-panel-tostado")}
             >
               {pedido.aceptar}
             </button>

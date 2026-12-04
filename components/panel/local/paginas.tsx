@@ -48,18 +48,19 @@ export async function PaginaDeCuentas({ local, fechaPedida }: { local: DatosDelL
     <main className="px-4 py-6 md:px-8 md:py-8">
       <header>
         <div className="flex items-center justify-between gap-3 md:justify-start md:gap-4">
-          <p className="text-xs font-bold tracking-[0.16em] text-panel-naranja uppercase">{local.nombre} · Cuentas</p>
+          <h1 className="font-display text-3xl tracking-tight md:text-4xl">{local.nombre}</h1>
           {fecha !== hoy ? (
             <Link href={ruta} className="shrink-0 rounded-full border border-panel-line bg-white px-3 py-1 text-sm font-semibold hover:border-panel-muted">
               Hoy
             </Link>
           ) : null}
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-x-1 gap-y-2 md:mt-2 md:gap-x-2">
+        <p className="mt-1 text-sm text-panel-muted">Las cuentas del día, mesa por mesa.</p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-2 md:gap-x-2">
           <Link href={enlace(sumarDiasIso(fecha, -1))} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-panel-line md:size-11" aria-label="Día anterior">
             <ChevronLeft className="size-5" aria-hidden />
           </Link>
-          <h1 className="font-display min-w-0 text-center text-2xl leading-tight tracking-tight md:text-4xl">{fechaLargaPanel(fecha)}</h1>
+          <p className="min-w-0 text-center text-lg font-semibold">{fechaLargaPanel(fecha)}</p>
           <Link href={enlace(sumarDiasIso(fecha, 1))} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-panel-line md:size-11" aria-label="Día siguiente">
             <ChevronRight className="size-5" aria-hidden />
           </Link>
@@ -68,7 +69,7 @@ export async function PaginaDeCuentas({ local, fechaPedida }: { local: DatosDelL
       </header>
 
       <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="col-span-2 rounded-2xl bg-panel-ink px-4 py-3 text-white lg:col-span-1">
+        <div className="col-span-2 rounded-2xl bg-panel-verde px-4 py-3 text-white lg:col-span-1">
           <dt className="text-xs font-bold tracking-wide text-white/75 uppercase">Cobrado</dt>
           <dd className="font-display mt-1 text-3xl tracking-tight tabular-nums">{pesos(resumen.totalCobrado)}</dd>
           <dd className="text-xs text-white/75">
@@ -150,8 +151,8 @@ export async function PaginaDeMenu({ local }: { local: DatosDelLocal }) {
   return (
     <main className="px-4 py-6 md:px-8 md:py-8">
       <header>
-        <p className="text-xs font-bold tracking-[0.16em] text-panel-naranja uppercase">{local.nombre} · Menú</p>
-        <h1 className="font-display mt-1 text-3xl tracking-tight md:mt-2 md:text-4xl">La carta</h1>
+        <h1 className="font-display text-3xl tracking-tight md:text-4xl">{local.nombre}</h1>
+        <p className="mt-1 text-sm text-panel-muted">La carta: lo que se ofrece en el menú digital.</p>
         <PestanasDelLocal local={local} activa="menu" />
       </header>
 
@@ -175,7 +176,7 @@ export async function PaginaDeMenu({ local }: { local: DatosDelLocal }) {
             <a
               href={qr}
               download={`qr-menu-${local.slug}.png`}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-panel-ink px-4 text-sm font-semibold text-white hover:bg-panel-tostado"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-panel-verde px-4 text-sm font-semibold text-white hover:bg-panel-tostado"
             >
               <Download className="size-4" aria-hidden />
               Descargar QR para imprimir

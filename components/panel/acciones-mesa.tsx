@@ -32,7 +32,7 @@ export function AccionesMesa({
   return (
     <div className="flex flex-wrap items-center gap-3">
       {asistencia.estado === "por-llegar" || asistencia.estado === "no-vino" ? (
-        <Button type="button" disabled={pendiente} className="h-11 bg-panel-ink px-5 text-white hover:bg-panel-tostado" onClick={() => mover("ingreso", `Listo, ${titular} ya está en la mesa.`)}>
+        <Button type="button" disabled={pendiente} className="h-11 bg-panel-verde px-5 text-white hover:bg-panel-tostado" onClick={() => mover("ingreso", `Listo, ${titular} ya está en la mesa.`)}>
           Llegaron a la mesa
         </Button>
       ) : null}

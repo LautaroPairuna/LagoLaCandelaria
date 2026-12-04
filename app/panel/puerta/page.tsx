@@ -58,7 +58,7 @@ export default async function PanelPuerta({ searchParams }: PageProps<"/panel/pu
 
   return (
     <main className="px-4 py-6 md:px-8 md:py-8">
-      <EncabezadoDelDia fecha={fecha} hoy={hoy} ruta="/panel/puerta" kicker="Ingreso y cobranza" />
+      <EncabezadoDelDia fecha={fecha} hoy={hoy} ruta="/panel/puerta" titulo="Puerta" bajada="Ingreso y cobranza del día." />
       <PestanasDePuerta activa="reservas" fecha={momento === "hoy" ? undefined : fecha} />
 
 
@@ -98,7 +98,7 @@ export default async function PanelPuerta({ searchParams }: PageProps<"/panel/pu
                   aria-current={activo ? "true" : undefined}
                   className={cn(
                     "inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold",
-                    activo ? "border-panel-ink bg-panel-ink text-white" : "border-panel-line bg-white hover:border-panel-muted",
+                    activo ? "border-panel-verde bg-panel-verde text-white" : "border-panel-line bg-white hover:border-panel-muted",
                   )}
                 >
                   {tipo.nombre}

@@ -22,7 +22,7 @@ export function PestanasDePuerta({ activa, fecha }: { activa: PestanaDePuerta; f
           aria-current={pestana.id === activa ? "page" : undefined}
           className={cn(
             "shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap",
-            pestana.id === activa ? "bg-panel-ink text-white" : "text-panel-ink hover:bg-panel",
+            pestana.id === activa ? "bg-panel-verde text-white" : "text-panel-ink hover:bg-panel",
           )}
         >
           {pestana.nombre}

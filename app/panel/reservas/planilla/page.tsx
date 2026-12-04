@@ -20,7 +20,7 @@ const RENGLONES_EN_BLANCO = 8
 // A4 vertical con 3 cm libres arriba, como la pidió el predio.
 const hojaA4 = "@page { size: A4 portrait; margin: 3cm 1cm 1.2cm; }"
 
-const celda = "border border-panel-ink/40 px-2 py-1.5 print:border-black print:px-1.5 print:py-1"
+const celda = "border border-panel-verde/40 px-2 py-1.5 print:border-black print:px-1.5 print:py-1"
 
 export default async function Planilla({ searchParams }: PageProps<"/panel/reservas/planilla">) {
   await exigirPanel("reservas", "puerta")
@@ -40,8 +40,8 @@ export default async function Planilla({ searchParams }: PageProps<"/panel/reser
         </Link>
         <header className="mt-3 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold tracking-[0.16em] text-panel-naranja uppercase">Reservas · Planilla</p>
-            <h1 className="font-display mt-1 text-3xl tracking-tight md:text-4xl">{fechaLargaPanel(fecha)}</h1>
+            <h1 className="font-display text-3xl tracking-tight md:text-4xl">Planilla del día</h1>
+            <p className="mt-1 text-lg font-semibold">{fechaLargaPanel(fecha)}</p>
             <p className="mt-1 text-sm text-panel-muted">
               {filas.length} {filas.length === 1 ? "reserva" : "reservas"} de finde en familia, bungalows y nado
             </p>

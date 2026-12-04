@@ -40,8 +40,8 @@ export async function CajaDelLocal({ local, contexto, params }: { local: DatosDe
     <main className="px-4 py-6 md:px-8 md:py-8">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold tracking-[0.16em] text-panel-naranja uppercase">Caja del {local.nombre.toLowerCase()}</p>
-          <h1 className="font-display mt-1 text-2xl tracking-tight md:mt-2 md:text-4xl">{textoDelPeriodo(desde, hasta)}</h1>
+          <h1 className="font-display text-3xl tracking-tight md:text-4xl">Caja del {local.nombre.toLowerCase()}</h1>
+          <p className="mt-1 text-lg font-semibold">{textoDelPeriodo(desde, hasta)}</p>
         </div>
         <BotonesDeCaja csv={`/panel/caja/csv?${new URLSearchParams({ desde, hasta, cajon: filtro, seccion })}`} actividad={contexto === "general"} />
       </header>
@@ -49,7 +49,7 @@ export async function CajaDelLocal({ local, contexto, params }: { local: DatosDe
       <SelectorDePeriodo ruta={ruta} hoy={hoy} desde={desde} hasta={hasta} extras={filtro !== "todos" ? { cajon: filtro } : {}} />
 
       <dl className="mt-6 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl bg-panel-ink px-4 py-3 text-white">
+        <div className="rounded-2xl bg-panel-verde px-4 py-3 text-white">
           <dt className="text-xs font-bold tracking-wide text-white/75 uppercase">Cobrado en el período</dt>
           <dd className="font-display mt-1 text-3xl tracking-tight tabular-nums">{pesos(total)}</dd>
         </div>

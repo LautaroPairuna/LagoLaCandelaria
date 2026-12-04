@@ -43,7 +43,7 @@ export default async function FichaDeCliente({ params }: PageProps<"/panel/clien
       </Link>
       <header className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold tracking-[0.16em] text-panel-naranja uppercase">Cliente</p>
+          <p className="text-sm font-semibold text-panel-muted">Cliente</p>
           <h1 className="font-display text-3xl tracking-tight md:text-4xl">{nombre}</h1>
           <p className="mt-1 text-sm text-panel-muted">
             {[cliente.dni ? `DNI ${cliente.dni}` : null, cliente.telefono, cliente.email].filter(Boolean).join(" · ") || "Sin datos de contacto"}

@@ -38,8 +38,8 @@ export default async function EstadisticasDeActividades({ searchParams }: PagePr
   return (
     <main className="px-4 py-6 md:px-8 md:py-8">
       <header>
-        <p className="text-xs font-bold tracking-[0.16em] text-panel-naranja uppercase">Actividades · Estadísticas</p>
-        <h1 className="font-display mt-1 text-2xl tracking-tight md:mt-2 md:text-4xl">{textoDelPeriodo(desde, hasta)}</h1>
+        <h1 className="font-display text-3xl tracking-tight md:text-4xl">Estadísticas de actividades</h1>
+        <p className="mt-1 text-lg font-semibold">{textoDelPeriodo(desde, hasta)}</p>
         <PestanasDeActividades actividades={actividadesConProfesor} activa="estadisticas" conEstadisticas />
       </header>
       <SelectorDePeriodo ruta="/panel/actividades/estadisticas" hoy={hoy} desde={desde} hasta={hasta} />
@@ -101,7 +101,7 @@ export default async function EstadisticasDeActividades({ searchParams }: PagePr
                     className="block w-full rounded-t-[4px] group-hover:brightness-110 group-focus:brightness-110"
                     style={{ height: `${(tramo.cantidad / maximoTramo) * 100}%`, background: BARRA, minHeight: tramo.cantidad ? "3px" : 0 }}
                   />
-                  <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 rounded-lg bg-panel-ink px-2 py-1 text-xs font-semibold whitespace-nowrap text-white group-hover:block group-focus:block">
+                  <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 rounded-lg bg-panel-verde px-2 py-1 text-xs font-semibold whitespace-nowrap text-white group-hover:block group-focus:block">
                     {texto}
                   </span>
                 </span>

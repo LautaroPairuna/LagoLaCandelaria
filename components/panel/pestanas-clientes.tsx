@@ -15,8 +15,7 @@ const pestanas: { id: PestanaDeClientes; nombre: string; href: string }[] = [
 export function EncabezadoDeClientes({ activa, titulo, bajada, children }: { activa: PestanaDeClientes; titulo: string; bajada?: string; children?: React.ReactNode }) {
   return (
     <header>
-      <p className="text-xs font-bold tracking-[0.16em] text-panel-naranja uppercase">Clientes y WhatsApp</p>
-      <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h1 className="font-display text-3xl tracking-tight md:text-4xl">{titulo}</h1>
           {bajada ? <p className="mt-1 text-sm text-panel-muted">{bajada}</p> : null}
@@ -29,7 +28,7 @@ export function EncabezadoDeClientes({ activa, titulo, bajada, children }: { act
             key={pestana.id}
             href={pestana.href}
             aria-current={pestana.id === activa ? "page" : undefined}
-            className={cn("shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap", pestana.id === activa ? "bg-panel-ink text-white" : "text-panel-ink hover:bg-panel")}
+            className={cn("shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap", pestana.id === activa ? "bg-panel-verde text-white" : "text-panel-ink hover:bg-panel")}
           >
             {pestana.nombre}
           </Link>

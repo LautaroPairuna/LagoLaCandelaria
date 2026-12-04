@@ -30,8 +30,8 @@ export default async function CajaDePuerta({ searchParams }: PageProps<"/panel/p
     <main className="px-4 py-6 md:px-8 md:py-8">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold tracking-[0.16em] text-panel-naranja uppercase">Caja de Puerta</p>
-          <h1 className="font-display mt-1 text-2xl tracking-tight md:mt-2 md:text-4xl">{textoDelPeriodo(desde, hasta)}</h1>
+          <h1 className="font-display text-3xl tracking-tight md:text-4xl">Caja de Puerta</h1>
+          <p className="mt-1 text-lg font-semibold">{textoDelPeriodo(desde, hasta)}</p>
         </div>
         <BotonesDeCaja csv={`/panel/caja/csv?${new URLSearchParams({ desde, hasta, cajon: filtro, seccion: "reservas" })}`} actividad={false} />
       </header>

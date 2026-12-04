@@ -94,7 +94,7 @@ export function NuevaReserva({ hoy, puedeCobrar, puedeMarcarIngreso, feriados, p
 
   if (!abierto) {
     return (
-      <Button type="button" className="h-11 bg-panel-ink px-5 text-white hover:bg-panel-tostado" onClick={() => setAbierto(true)}>
+      <Button type="button" className="h-11 bg-panel-verde px-5 text-white hover:bg-panel-tostado" onClick={() => setAbierto(true)}>
         <UserPlus className="size-4" aria-hidden />
         Nueva reserva
       </Button>
@@ -109,7 +109,7 @@ export function NuevaReserva({ hoy, puedeCobrar, puedeMarcarIngreso, feriados, p
   const cuantos = zona === "playa" ? lugaresDePlayaPara(personas) : 1
   return (
     <form
-      className="w-full rounded-3xl border-2 border-panel-ink/15 bg-white p-4 md:p-5"
+      className="w-full rounded-3xl border-2 border-panel-verde/15 bg-white p-4 md:p-5"
       onSubmit={(evento) => {
         evento.preventDefault()
         const datos = new FormData(evento.currentTarget)
@@ -262,7 +262,7 @@ export function NuevaReserva({ hoy, puedeCobrar, puedeMarcarIngreso, feriados, p
                   }
                   className={cn(
                     "rounded-full border-2 px-3 py-1.5 text-sm font-semibold",
-                    elegido ? "border-panel-ink bg-panel-ink text-white" : "border-panel-line bg-white hover:border-panel-muted",
+                    elegido ? "border-panel-verde bg-panel-verde text-white" : "border-panel-line bg-white hover:border-panel-muted",
                   )}
                 >
                   {nombreDeUnidad[lugar.tipo]} {lugar.etiqueta}
@@ -308,7 +308,7 @@ export function NuevaReserva({ hoy, puedeCobrar, puedeMarcarIngreso, feriados, p
                   key={valor || "no"}
                   className={cn(
                     "flex cursor-pointer items-center gap-2 rounded-full border-2 px-4 py-2 text-sm font-semibold",
-                    cobro === valor ? "border-panel-ink bg-white" : "border-panel-line bg-white/60 hover:border-panel-muted",
+                    cobro === valor ? "border-panel-verde bg-white" : "border-panel-line bg-white/60 hover:border-panel-muted",
                   )}
                 >
                   <input type="radio" name="cobro" checked={cobro === valor} onChange={() => setCobro(valor)} className="size-4 accent-[#3a2a18]" />

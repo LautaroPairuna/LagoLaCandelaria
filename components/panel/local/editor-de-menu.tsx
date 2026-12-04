@@ -140,7 +140,7 @@ export function EditorDeMenu({ local, items }: { local: Local; items: ItemDelMen
           </div>
         </div>
       ) : (
-        <Button type="button" className="h-11 bg-panel-ink px-5 text-white hover:bg-panel-tostado" onClick={() => setAgregando(true)}>
+        <Button type="button" className="h-11 bg-panel-verde px-5 text-white hover:bg-panel-tostado" onClick={() => setAgregando(true)}>
           <Plus className="size-4" aria-hidden />
           Agregar plato o bebida
         </Button>

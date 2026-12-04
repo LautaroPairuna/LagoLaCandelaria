@@ -20,7 +20,7 @@ export default function ErrorDelPanel({ error, retry }: { error: Error & { diges
           ? "No pudimos traer los datos del sistema. Lo que ya estaba guardado sigue guardado. Probá de nuevo en un momento y, si se repite, avisá a la administración."
           : "Lo que ya estaba guardado sigue guardado. Cuando vuelva la conexión, tocá «Probar de nuevo»."}
       </p>
-      <Button type="button" className="mt-6 h-11 bg-panel-ink px-5 text-white hover:bg-panel-tostado" onClick={() => retry()}>
+      <Button type="button" className="mt-6 h-11 bg-panel-verde px-5 text-white hover:bg-panel-tostado" onClick={() => retry()}>
         Probar de nuevo
       </Button>
       {error.digest ? <p className="mt-6 text-xs text-panel-muted">Código para la administración: {error.digest}</p> : null}

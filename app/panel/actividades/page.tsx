@@ -30,9 +30,8 @@ export default async function PanelActividades({ searchParams }: PageProps<"/pan
   if (asignadas.length === 0) {
     return (
       <main className="px-4 py-6 md:px-8 md:py-8">
-        <p className="text-xs font-bold tracking-[0.16em] text-panel-naranja uppercase">Actividades</p>
-        <h1 className="font-display mt-2 text-3xl tracking-tight">Todavía no tenés actividades a cargo</h1>
-        <p className="mt-2 text-panel-muted">Pedile a administración que te asigne la tuya en General → Usuarios.</p>
+        <h1 className="font-display text-3xl tracking-tight md:text-4xl">Actividades</h1>
+        <p className="mt-1 text-sm text-panel-muted">Todavía no tenés actividades a cargo. Pedile a Dirección que te asigne la tuya en Usuarios y permisos.</p>
       </main>
     )
   }
@@ -50,18 +49,19 @@ export default async function PanelActividades({ searchParams }: PageProps<"/pan
     <main className="px-4 py-6 md:px-8 md:py-8">
       <header>
         <div className="flex items-center justify-between gap-3 md:justify-start md:gap-4">
-          <p className="text-xs font-bold tracking-[0.16em] text-panel-naranja uppercase">Actividades · {actividad.nombre}</p>
+          <h1 className="font-display text-3xl tracking-tight md:text-4xl">{actividad.nombre}</h1>
           {fecha !== hoy ? (
             <Link href={enlace(hoy)} className="shrink-0 rounded-full border border-panel-line bg-white px-3 py-1 text-sm font-semibold hover:border-panel-muted">
               Hoy
             </Link>
           ) : null}
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-x-1 gap-y-2 md:mt-2 md:gap-x-2">
+        <p className="mt-1 text-sm text-panel-muted">Quién hizo la actividad en el día.</p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-2 md:gap-x-2">
           <Link href={enlace(sumarDiasIso(fecha, -1))} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-panel-line md:size-11" aria-label="Día anterior">
             <ChevronLeft className="size-5" aria-hidden />
           </Link>
-          <h1 className="font-display min-w-0 text-center text-2xl leading-tight tracking-tight md:text-4xl">{fechaLargaPanel(fecha)}</h1>
+          <p className="min-w-0 text-center text-lg font-semibold">{fechaLargaPanel(fecha)}</p>
           <Link href={enlace(sumarDiasIso(fecha, 1))} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-panel-line md:size-11" aria-label="Día siguiente">
             <ChevronRight className="size-5" aria-hidden />
           </Link>
@@ -70,7 +70,7 @@ export default async function PanelActividades({ searchParams }: PageProps<"/pan
       </header>
 
       <dl className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
-        <div className="col-span-2 rounded-2xl bg-panel-ink px-4 py-3 text-white md:col-span-1">
+        <div className="col-span-2 rounded-2xl bg-panel-verde px-4 py-3 text-white md:col-span-1">
           <dt className="text-xs font-bold tracking-wide text-white/75 uppercase">Hicieron {actividad.nombre.toLowerCase()}</dt>
           <dd className="font-display mt-1 text-3xl tracking-tight tabular-nums">
             {hicieron} <span className="text-lg text-white/70">de {esperadas}</span>

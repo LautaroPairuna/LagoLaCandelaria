@@ -67,7 +67,7 @@ export function FormularioDePrecios({ precios: guardados }: { precios: Precios }
               return (
                 <label key={campo.clave} className="text-sm font-semibold text-panel-muted">
                   {campo.nombre}
-                  <span className="mt-1 flex h-11 items-center rounded-xl border border-panel-line bg-white px-3 focus-within:ring-2 focus-within:ring-panel-ink/20">
+                  <span className="mt-1 flex h-11 items-center rounded-xl border border-panel-line bg-white px-3 focus-within:ring-2 focus-within:ring-panel-verde/20">
                     <span className="text-panel-muted">$</span>
                     <input
                       inputMode="numeric"
@@ -87,7 +87,7 @@ export function FormularioDePrecios({ precios: guardados }: { precios: Precios }
         </section>
       ))}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={pendiente || !cambiado} className="h-12 rounded-full bg-panel-ink px-6 font-semibold text-white hover:bg-panel-tostado disabled:opacity-50">
+        <button type="submit" disabled={pendiente || !cambiado} className="h-12 rounded-full bg-panel-verde px-6 font-semibold text-white hover:bg-panel-tostado disabled:opacity-50">
           {pendiente ? "Guardando…" : "Guardar precios"}
         </button>
         {cambiado ? (

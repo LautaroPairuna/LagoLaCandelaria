@@ -39,7 +39,7 @@ export function CargarMovimiento({ hoy, seccion = "predio" }: { hoy: string; sec
 
   if (!abierto) {
     return (
-      <Button type="button" className="h-11 bg-panel-ink px-5 text-white hover:bg-panel-tostado" onClick={() => setAbierto(true)}>
+      <Button type="button" className="h-11 bg-panel-verde px-5 text-white hover:bg-panel-tostado" onClick={() => setAbierto(true)}>
         <Plus className="size-4" aria-hidden />
         Cargar movimiento
       </Button>
@@ -48,7 +48,7 @@ export function CargarMovimiento({ hoy, seccion = "predio" }: { hoy: string; sec
 
   return (
     <form
-      className="w-full rounded-3xl border-2 border-panel-ink/15 bg-white p-4 md:p-5"
+      className="w-full rounded-3xl border-2 border-panel-verde/15 bg-white p-4 md:p-5"
       onSubmit={(evento) => {
         evento.preventDefault()
         const formulario = evento.currentTarget
@@ -90,7 +90,7 @@ export function CargarMovimiento({ hoy, seccion = "predio" }: { hoy: string; sec
           {tipos.map((item) => (
             <label
               key={item.id}
-              className={cn("flex cursor-pointer gap-2.5 rounded-2xl border-2 px-3 py-2.5", tipo === item.id ? "border-panel-ink bg-panel" : "border-panel-line hover:border-panel-muted")}
+              className={cn("flex cursor-pointer gap-2.5 rounded-2xl border-2 px-3 py-2.5", tipo === item.id ? "border-panel-verde bg-panel" : "border-panel-line hover:border-panel-muted")}
             >
               <input type="radio" name="tipo" checked={tipo === item.id} onChange={() => setTipo(item.id)} className="mt-1 size-4 accent-[#3a2a18]" />
               <span>

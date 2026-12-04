@@ -8,7 +8,7 @@ import { avisarError, conAviso, llamar } from "@/lib/avisos"
 import { cn } from "cn"
 
 const campo = "h-11 min-w-0 flex-1 rounded-xl border border-panel-line bg-white px-3 text-base text-panel-ink"
-const boton = "inline-flex h-11 items-center justify-center rounded-xl bg-panel-ink px-4 text-sm font-bold text-white hover:bg-panel-tostado disabled:opacity-60"
+const boton = "inline-flex h-11 items-center justify-center rounded-xl bg-panel-verde px-4 text-sm font-bold text-white hover:bg-panel-tostado disabled:opacity-60"
 
 /// Cambiar el lugar de una reserva que todavía no ingresó. Los lugares libres se piden
 /// recién al abrirlo: son de ese momento y se vuelven a pedir después de cada cambio.

@@ -117,7 +117,7 @@ export default async function GeneralDePuerta({ searchParams }: PageProps<"/pane
 
   return (
     <main className="px-4 py-6 md:px-8 md:py-8">
-      <EncabezadoDelDia fecha={fecha} hoy={hoy} ruta="/panel/puerta/general" kicker="Resultados del día" />
+      <EncabezadoDelDia fecha={fecha} hoy={hoy} ruta="/panel/puerta/general" titulo="Puerta" bajada="Resultados del día." />
       <PestanasDePuerta activa="general" fecha={momento === "hoy" ? undefined : fecha} />
 
       <Alertas alertas={alertas} />

@@ -89,7 +89,7 @@ function TarjetaDeReserva({ reserva, actividad, nombre, puedeMarcar }: { reserva
               type="button"
               disabled={pendiente}
               onClick={() => marcar(faltan.map((persona) => persona.id), true, `Listo, ${faltan.length} personas hicieron ${nombre.toLowerCase()}.`)}
-              className="h-11 rounded-full bg-panel-ink px-5 font-semibold text-white hover:bg-panel-tostado disabled:opacity-60"
+              className="h-11 rounded-full bg-panel-verde px-5 font-semibold text-white hover:bg-panel-tostado disabled:opacity-60"
             >
               La hicieron {faltan.length === reserva.integrantes.length ? "todos" : `los ${faltan.length} que faltan`}
             </button>
@@ -107,7 +107,7 @@ function TarjetaDeReserva({ reserva, actividad, nombre, puedeMarcar }: { reserva
                         type="button"
                         disabled={pendiente}
                         onClick={() => marcar(faltanEnFamilia.map((persona) => persona.id), true, `Listo, la familia ${familia} hizo ${nombre.toLowerCase()}.`)}
-                        className="h-9 rounded-full border border-panel-ink/30 bg-white px-3.5 text-sm font-bold hover:border-panel-ink"
+                        className="h-9 rounded-full border border-panel-verde/30 bg-white px-3.5 text-sm font-bold hover:border-panel-verde"
                       >
                         La hizo la familia {familia}
                       </button>
@@ -152,7 +152,7 @@ function TarjetaDeReserva({ reserva, actividad, nombre, puedeMarcar }: { reserva
                             type="button"
                             disabled={pendiente}
                             onClick={() => marcar([persona.id], true, `Listo, ${persona.nombre} hizo ${nombre.toLowerCase()}.`)}
-                            className="h-11 rounded-full border-2 border-panel-ink bg-white px-4 text-sm font-bold hover:bg-panel-ink hover:text-white disabled:opacity-60"
+                            className="h-11 rounded-full border-2 border-panel-verde bg-white px-4 text-sm font-bold hover:bg-panel-verde hover:text-white disabled:opacity-60"
                           >
                             Marcar que la hizo
                           </button>
@@ -205,7 +205,7 @@ function ContadorDeGrupo({ reserva, actividad, nombre, puedeMarcar }: { reserva:
             <Plus className="size-5" aria-hidden />
           </button>
           {reserva.enGrupo < reserva.personas ? (
-            <button type="button" disabled={pendiente} onClick={() => guardar(reserva.personas)} className="h-11 rounded-full bg-panel-ink px-5 font-semibold text-white hover:bg-panel-tostado">
+            <button type="button" disabled={pendiente} onClick={() => guardar(reserva.personas)} className="h-11 rounded-full bg-panel-verde px-5 font-semibold text-white hover:bg-panel-tostado">
               La hicieron todos ({reserva.personas})
             </button>
           ) : null}

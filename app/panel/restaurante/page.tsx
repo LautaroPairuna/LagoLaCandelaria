@@ -64,18 +64,19 @@ export default async function PanelRestaurante({ searchParams }: PageProps<"/pan
     <main className="px-4 py-6 md:px-8 md:py-8">
       <header>
         <div className="flex items-center justify-between gap-3 md:justify-start md:gap-4">
-          <p className="text-xs font-bold tracking-[0.16em] text-panel-naranja uppercase">Restaurante</p>
+          <h1 className="font-display text-3xl tracking-tight md:text-4xl">Restaurante</h1>
           {momento !== "hoy" ? (
             <Link href="/panel/restaurante" className="shrink-0 rounded-full border border-panel-line bg-white px-3 py-1 text-sm font-semibold hover:border-panel-muted">
               Hoy
             </Link>
           ) : null}
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-x-1 gap-y-2 md:mt-2 md:gap-x-2">
+        <p className="mt-1 text-sm text-panel-muted">Mesas, reservas y cuentas del salón.</p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-2 md:gap-x-2">
           <Link href={enlace(sumarDiasIso(fecha, -1))} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-panel-line md:size-11" aria-label="Día anterior">
             <ChevronLeft className="size-5" aria-hidden />
           </Link>
-          <h1 className="font-display min-w-0 text-center text-2xl leading-tight tracking-tight md:text-4xl">{fechaLargaPanel(fecha)}</h1>
+          <p className="min-w-0 text-center text-lg font-semibold">{fechaLargaPanel(fecha)}</p>
           <Link href={enlace(sumarDiasIso(fecha, 1))} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-panel-line md:size-11" aria-label="Día siguiente">
             <ChevronRight className="size-5" aria-hidden />
           </Link>
@@ -177,7 +178,7 @@ function Salon({
             key={hora}
             className={cn(
               "relative border-l border-panel-line px-1.5 pb-1 text-xs font-bold tabular-nums text-panel-muted",
-              hora === horaActual && "rounded-t-lg bg-panel-ink text-white",
+              hora === horaActual && "rounded-t-lg bg-panel-verde text-white",
             )}
           >
             {textoDeHora(hora)}

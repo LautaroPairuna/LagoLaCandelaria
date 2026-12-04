@@ -62,7 +62,7 @@ export function AbrirCuenta({
                 type="button"
                 disabled={pendiente}
                 onClick={() => abrir({ mesa: reserva.mesa, titular: reserva.titular, reservaId: reserva.reservaId })}
-                className="rounded-2xl border-2 border-panel-line bg-white px-3 py-2 text-left text-sm hover:border-panel-ink"
+                className="rounded-2xl border-2 border-panel-line bg-white px-3 py-2 text-left text-sm hover:border-panel-verde"
               >
                 <span className="block font-bold">{reserva.mesa}</span>
                 <span className="block text-panel-muted">
@@ -117,7 +117,7 @@ export function AbrirCuenta({
             <input name="titular" maxLength={80} placeholder="Gómez" className={cn(campo, "mt-1 block w-44")} />
           </label>
         )}
-        <Button type="submit" disabled={pendiente} className="h-11 bg-panel-ink px-5 text-white hover:bg-panel-tostado">
+        <Button type="submit" disabled={pendiente} className="h-11 bg-panel-verde px-5 text-white hover:bg-panel-tostado">
           <Plus className="size-4" aria-hidden />
           Abrir cuenta
         </Button>
@@ -163,7 +163,7 @@ function AgregarAlPedido({ cuentaId, menu }: { cuentaId: number; menu: ItemDelMe
       >
         <input name="nombre" placeholder="Qué es" aria-label="Qué es" maxLength={80} className={cn(campo, "min-w-0 flex-1")} />
         <input name="precio" placeholder="Precio" aria-label="Precio" inputMode="numeric" className={cn(campo, "w-28")} />
-        <Button type="submit" disabled={pendiente} className="h-11 bg-panel-ink px-4 text-white hover:bg-panel-tostado">
+        <Button type="submit" disabled={pendiente} className="h-11 bg-panel-verde px-4 text-white hover:bg-panel-tostado">
           Sumar
         </Button>
         {menu.length ? (

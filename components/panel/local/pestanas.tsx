@@ -32,7 +32,7 @@ export function PestanasDelLocal({ local, activa }: { local: DatosDelLocal; acti
           aria-current={ruta.id === activa ? "page" : undefined}
           className={cn(
             "shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap",
-            ruta.id === activa ? "bg-panel-ink text-white" : "text-panel-ink hover:bg-panel",
+            ruta.id === activa ? "bg-panel-verde text-white" : "text-panel-ink hover:bg-panel",
           )}
         >
           {ruta.nombre}

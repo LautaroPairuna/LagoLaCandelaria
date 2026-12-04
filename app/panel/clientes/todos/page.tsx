@@ -57,7 +57,7 @@ export default async function Clientes({ searchParams }: PageProps<"/panel/clien
           />
         </div>
         {orden !== "recientes" ? <input type="hidden" name="orden" value={orden} /> : null}
-        <button type="submit" className="h-12 rounded-full bg-panel-ink px-5 text-sm font-bold text-white hover:bg-panel-tostado">
+        <button type="submit" className="h-12 rounded-full bg-panel-verde px-5 text-sm font-bold text-white hover:bg-panel-tostado">
           Buscar
         </button>
       </form>
@@ -68,7 +68,7 @@ export default async function Clientes({ searchParams }: PageProps<"/panel/clien
             key={item.id}
             href={enlace({ orden: item.id, pagina: 1 })}
             aria-current={item.id === orden ? "true" : undefined}
-            className={cn("rounded-full border px-3 py-1.5 font-semibold", item.id === orden ? "border-panel-ink bg-panel-ink text-white" : "border-panel-line bg-white hover:border-panel-muted")}
+            className={cn("rounded-full border px-3 py-1.5 font-semibold", item.id === orden ? "border-panel-verde bg-panel-verde text-white" : "border-panel-line bg-white hover:border-panel-muted")}
           >
             {item.nombre}
           </Link>

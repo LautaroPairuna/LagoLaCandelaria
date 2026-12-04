@@ -50,7 +50,7 @@ export function FormularioDeAjustes({ ajustes, palapasCargadas, palapasEnElPredi
         </div>
       </section>
 
-      <button type="submit" disabled={pendiente} className="h-12 rounded-full bg-panel-ink px-6 font-semibold text-white hover:bg-panel-tostado disabled:opacity-60">
+      <button type="submit" disabled={pendiente} className="h-12 rounded-full bg-panel-verde px-6 font-semibold text-white hover:bg-panel-tostado disabled:opacity-60">
         {pendiente ? "Guardando…" : "Guardar ajustes"}
       </button>
     </form>
