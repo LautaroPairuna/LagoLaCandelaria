@@ -12,6 +12,8 @@ npm run db:preparar
 npm run dev
 ```
 
+En Windows, parar `npm run dev` antes de `npm install`. Next 16.5 reescribe el bloque administrado de `AGENTS.md` en cada `next dev`.
+
 `db:preparar` aplica las migraciones y carga las unidades del predio y los feriados (`prisma/seed.mts`). Se puede correr las veces que haga falta: si cambia el inventario en `lib/predio/inventario.ts`, se vuelve a correr y actualiza la tabla `unidades`.
 
 La app queda en [http://127.0.0.1:4721](http://127.0.0.1:4721).
@@ -36,6 +38,8 @@ npm run build
 
 Las reglas del predio (tarifas, calendario de apertura, asignación de parrillas y playa, regla de bungalows, teléfono) están en `lib/predio/`, con sus tests.
 
+**Orden de bloqueo de reservas.** Toda escritura sobre las ocupaciones de una reserva bloquea primero la fila de la reserva y después sus lugares: `bloquearReserva(tx, id)` en `lib/reservas.ts` (`SELECT ... FOR UPDATE`). Lo usan `cancelarReserva`, la respuesta de confirmación «No viene», `cancelarMiReserva` (web), la modificación desde la web (`reemplazarUnaVez`) y `reasignarLugar`. Modificar y reasignar vuelven a verificar, bajo el bloqueo, que la reserva no esté cancelada ni con ingreso. Regla para código nuevo: cualquier escritura nueva sobre las ocupaciones de una reserva existente llama primero a `bloquearReserva`.
+
 ## Panel del predio
 
 El equipo entra por `/ingresar`. No hay registro abierto: cada usuario se crea con un rol, y cada rol ve solo su panel (la administración ve todos).
@@ -44,7 +48,11 @@ El equipo entra por `/ingresar`. No hay registro abierto: cada usuario se crea c
 npm run usuario:crear -- correo@dominio.com "Nombre Apellido" reservas
 ```
 
-Roles: `admin`, `reservas`, `puerta`, `bar`, `restaurante`. Se pueden combinar separados por coma (`reservas,puerta`). El comando imprime una contraseña inicial.
+Roles: `admin` (Dirección: ve todo y da permisos), `reservas`, `puerta`, `clientes`, `bar`, `restaurante`, `caja`, `tesoreria`, `mantenimiento`, `programacion` y `profesor` (lista en `lib/panel/roles.ts`; los permisos se tildan por persona en Usuarios y permisos). Se pueden combinar separados por coma (`reservas,puerta`). El comando imprime una contraseña inicial.
+
+Usuarios de prueba (base local): 9 cuentas `<nombre>@lagolacandelaria.com`, creadas con `npm run usuario:crear` según la maqueta de roles. Sus contraseñas están en `.atl/usuarios-de-prueba.md`, que no se commitea; no se copian a la documentación ni al repo.
+
+Menú lateral (`app/panel/layout.tsx`): en pantallas grandes el logo arriba y el bloque de abajo (Volver al sitio, usuario y Salir) quedan fijos; solo los enlaces se desplazan, y el de la pantalla actual se muestra solo (`components/panel/navegacion.tsx`). En el celular el menú sigue siendo la barra de arriba con los enlaces en fila.
 
 Paneles:
 
@@ -58,8 +66,8 @@ Paneles:
   - **Lugares**: la ocupación por lugar del día (`components/panel/vista-lugares.tsx`): cada parrilla, quincho, gazebo, palapa, bungalow y mesa del restaurante libre u ocupado, y de quién es.
   - **Caja**: la de la sección reservas, con sus movimientos.
   - **General**: los resultados del día. Arriba, **Para revisar** junta lo pendiente (reservas sin confirmar, grupos adentro con saldo, finde sin lugar, tickets sin enviar, no vinieron y las pendientes de confirmación de los próximos días), cada una con su enlace a la planilla filtrada. Debajo, bloques con color propio: **Personas** (ingresadas, retiradas y por llegar, con una barra), **Cobranza** (cobrado por forma de pago y pendiente), **Por propuesta** (finde en familia, estudiantil, actividades y bungalows: reservas, personas, adentro, por llegar, total, cobrado y pendiente) y **Ocupación por lugar** (parrillas, quinchos, gazebos, palapas y bungalows: reservado, libre, total y porcentaje), los dos últimos en forma de planilla.
-- **Detalle de una reserva** (`/panel/reservas/[id]`): en bloques con color, **La reserva** (días, personas, lugares y reasignación, notas), **Responsable** (con su ficha de cliente y el WhatsApp), **Cobranza** (total, cobrado y pendiente, cobros y las cuentas del restaurante y el bar asociadas) y **Actividad** (ingreso, WhatsApp enviados y lo anotado en el registro). Arriba avisa si tiene una cuenta abierta en el restaurante o el bar.
-- **Clientes y WhatsApp** (rol reservas, `/panel/clientes`): cuatro pestañas.
+- **Detalle de una reserva** (`/panel/reservas/[id]`): en bloques con color, **La reserva** (días, personas, lugares y reasignación, notas), **Responsable** (con su ficha de cliente y el WhatsApp), **Cobranza** (total, cobrado y pendiente, cobros y las cuentas del restaurante y el bar asociadas) y **Actividad** (ingreso, WhatsApp enviados y lo anotado en el registro). Arriba avisa si tiene una cuenta abierta en el restaurante o el bar. Con el permiso Clientes solo, la vista es de lectura: ve todo, incluidas las notas y los datos de pago, pero no confirma, cancela, reasigna, marca ingreso ni anula cobros, y tiene el enlace de vuelta a Clientes.
+- **Clientes y WhatsApp** (rol reservas, `/panel/clientes`): cuatro pestañas. Quien tiene solo el permiso Clientes no ve las opciones de ingreso, cobro ni reasignación (en la planilla ni en la ficha «Abrir»); esas las ve Puerta, que también tiene reservas. Puede marcar «Confirmó» o «Sin respuesta»; «No viene» (cancela) pide el permiso reservas, y una reserva cancelada ya no cambia de respuesta.
   - **Confirmaciones**: las de mañana (o el día elegido) para pedirles que confirmen.
   - **Tickets QR**: las confirmadas que llegan ese día, con el envío guiado de todos los tickets y el botón de cada una (`reservas.ticketEnviadoEn`).
   - **Clientes**: la base de responsables con cuántas reservas tienen ("vuelve" si son varias), la última, lo que pagaron y su WhatsApp; se busca por nombre, DNI, teléfono o correo, se ordena por última visita, más reservas o A-Z y se exporta a Excel. Cada cliente tiene su ficha con todas las reservas y los WhatsApp enviados.
@@ -106,13 +114,22 @@ Con la entrada, cada persona puede hacer cada actividad **una sola vez por visit
 
 Hay una caja por sección y una general que las junta (`lib/panel/caja.ts`, `lib/panel/libro-caja.ts`). Todas separan la plata en dos cajones: **Efectivo** (el mostrador) y **Banco** (transferencia, débito y otros).
 
-- **General** (`/panel/caja`): suma reservas, restaurante, bar y predio, con los movimientos de todas. Tarjetas por cajón (ingreso, egreso y balance histórico a la fecha "Hasta"), una tabla **Por sección** (efectivo, banco, total y pendiente de cobro de cada una) y la lista de movimientos con filtros de cajón y de sección. Acá se cargan los **egresos** y los **pases entre cajones** del predio (`movimientos_caja`, sección `predio`), que se borran con el tacho. No hay ingresos manuales: la plata entra por una reserva o por una cuenta de los locales.
-- **Cada sección maneja sus movimientos:** Puerta (sección `reservas`), Restaurante y Bar cargan y borran sus propios egresos y pases desde su pestaña "Caja" (cambio para el mostrador, compras, depósitos). Cada movimiento guarda su sección (`movimientos_caja.seccion`): suma en la caja de esa sección y en la general. La Caja (rol `caja`) puede cargar en cualquiera.
+- **General** (`/panel/caja`): suma reservas, restaurante, bar y predio, con los movimientos de todas. Tarjetas por cajón (ingreso, egreso y balance histórico a la fecha "Hasta"), una tabla **Por sección** (efectivo, banco, total y pendiente de cobro de cada una) y la lista de movimientos con filtros de cajón y de sección. Acá se cargan los **egresos** y los **pases entre cajones** del predio (`movimientos_caja`, sección `predio`), que se anulan con motivo (quedan a la vista, tachados, y no suman). No hay ingresos manuales: la plata entra por una reserva o por una cuenta de los locales.
+- **Cada sección maneja sus movimientos:** Puerta (sección `reservas`), Restaurante y Bar cargan y anulan sus propios egresos y pases desde su pestaña "Caja" (cambio para el mostrador, compras, depósitos). Cada movimiento guarda su sección (`movimientos_caja.seccion`): suma en la caja de esa sección y en la general. La Caja (rol `caja`) puede cargar en cualquiera.
 - **Reservas** (`/panel/caja/reservas`): los cobros de reservas, que entran cuando el grupo llega al predio (se dan de baja desde la reserva); **Pendiente de cobro** de reservas confirmadas con saldo, con la regla del descuento (todo en efectivo, 10 % menos; si entró algo por banco, precio de lista); y **Cobrado por adelantado**, las señas de grupos que todavía no llegaron.
 - **Restaurante** y **Bar** (`/panel/caja/restaurante`, `/panel/caja/bar`, y la pestaña "Caja" de cada local): las cuentas cobradas y sus movimientos por cajón, con egreso y balance, y las cuentas que quedaron abiertas. Los encargados de cada local ven y administran la suya; la general, solo administración y el rol caja.
 - Por defecto se ven los últimos 30 días. "Exportar a Excel" baja la lista visible, con la sección de cada renglón y el resumen de los cajones al final.
-- **Actividad** (`/panel/caja/actividad`): cobros, cobros anulados, cuentas cobradas o reabiertas, y movimientos cargados o borrados, con quién y cuándo.
+- **Actividad** (`/panel/caja/actividad`): cobros, cobros anulados, cuentas cobradas o reabiertas, y movimientos cargados o anulados, con quién y cuándo.
 - La caja general la operan la administración y el rol `caja`. Puerta ve y administra la suya (`/panel/puerta/caja`): los cobros de reservas y sus movimientos.
+
+### Tesorería
+
+`/panel/tesoreria/configurar` (permiso `tesoreria`; `lib/panel/tesoreria.ts`, `components/panel/tesoreria/configurar.tsx`):
+
+- **Cuentas bancarias** (`cuentas_bancarias`): alta, edición de alias, CBU y saldo inicial, pausa y **Usar para cobrar** (la cuenta a la que van los pagos y las cuentas de mesa, `cuentaId`). Sin cuenta (`cuentaId` vacío) el movimiento es de efectivo.
+- **Cajas** (`cajas`): efectivo inicial, pausa y cierre. Un cierre solo se permite con el efectivo en cero, y la caja Principal no se cierra.
+- **Rubros, conceptos y socios**: el árbol de conceptos de caja y la lista de socios se guardan en `contenidos` (claves `conceptos-de-caja` y `socios`).
+- Con una caja pausada o cerrada no se cobra (Puerta, reservas creadas en el predio, cuentas del bar y del restaurante), no se deshace un cobro y no se carga ni anula ningún movimiento hasta que vuelva a estar activa. La regla se aplica con un bloqueo de fila sobre `cajas` (`SELECT FOR UPDATE`).
 
 ### Actividad del equipo
 
@@ -168,7 +185,7 @@ Se siguió la guía de producción que trae Next (`node_modules/next/dist/docs/0
 
 ### Errores y avisos
 
-Ninguna pantalla muestra un error técnico. Las Server Actions pasan por `accion()` de `lib/errores.ts`: si algo sale mal, el detalle queda en el log del servidor (`[nombreDeLaAccion] ...`) y a la persona le llega una frase que dice qué pasó y qué hacer. Cuando el motivo es conocido (la reserva ya no estaba pendiente, no queda lugar) se tira `ErrorHumano` con el texto, o se usa `exigir(condición, "texto")`. El sitio público usa `mensajesDelSitio`, que ofrece el WhatsApp en vez de "avisá a la administración".
+Ninguna pantalla muestra un error técnico. Las Server Actions pasan por `accion()` de `lib/errores.ts`: si algo sale mal, el detalle queda en el log del servidor (`[nombreDeLaAccion] ...`) y a la persona le llega una frase que dice qué pasó y qué hacer. Cuando el motivo es conocido (la reserva ya no estaba pendiente, no queda lugar) se tira `ErrorHumano` con el texto, o se usa `exigir(condición, "texto")`. Si dos personas cambian lo mismo a la vez (Prisma P2034), la frase es «Alguien más estaba cambiando lo mismo…». El sitio público usa `mensajesDelSitio`, que ofrece el WhatsApp en vez de "avisá a la administración".
 
 En el navegador, `lib/avisos.ts` muestra los toasts (`conAviso` corre la acción y avisa cómo salió) y distingue cuando se cortó internet. En los formularios, cada campo con problema queda marcado al lado, el toast lo resume y el foco va al primero.
 
@@ -178,7 +195,7 @@ Los títulos, descripciones e imágenes al compartir de cada página están en `
 
 ### Migraciones al desplegar
 
-En producción el sitio corre en modo standalone con Railpack (ver "Imagen de producción") y `arrancar.sh` aplica las migraciones pendientes antes de levantar el servidor, con `scripts/migrate.mjs` (sin el CLI de Prisma: escribe en `_prisma_migrations` igual que `prisma migrate deploy` y toma un lock para que dos contenedores no migren a la vez), así cada deploy deja la base al día. En local, `npm start` hace lo mismo. Las migraciones son aditivas (columnas e índices nuevos); si alguna llegara a ser destructiva hay que sacar un backup antes. Se corre desde el arranque y no desde el build porque el contenedor de build no ve la red interna de la base. Con más de una réplica conviene sacar este paso del arranque.
+En producción el sitio corre en modo standalone con Railpack (ver "Imagen de producción") y `arrancar.sh` aplica las migraciones pendientes antes de levantar el servidor, con `scripts/migrate.mjs` (sin el CLI de Prisma: escribe en `_prisma_migrations` igual que `prisma migrate deploy` y toma un lock para que dos contenedores no migren a la vez), así cada deploy deja la base al día. En local, `npm start` hace lo mismo. Casi todas las migraciones son aditivas (columnas e índices nuevos); si alguna es destructiva hay que sacar un backup antes. `20261203050000_tesoreria` lo es: renombra `movimientos_caja.concepto` a `detalle`, pasa `cajon` a `cuentaId` y borra `cajon`. Antes del deploy que la trae, backup de `movimientos_caja`, `pagos` y `cuentas_de_mesa`. MySQL no deshace a medias un ALTER, así que si falla en el medio hay que restaurar esas tablas, no reintentar. Se corre desde el arranque y no desde el build porque el contenedor de build no ve la red interna de la base. Con más de una réplica conviene sacar este paso del arranque.
 
 Si una migración falla, la app **arranca igual** (el error queda en el log, arriba de "ATENCION: las migraciones no se aplicaron"): así no se pierde el acceso al contenedor ni al resto del sistema mientras se corrige. Lo que dependa de la migración fallida va a dar error hasta resolverla. Para destrabarla: ver el motivo en `_prisma_migrations.logs`, corregir la base y marcarla desde tu máquina con el túnel SSH a la base abierto (`npx prisma migrate resolve --applied <nombre>`, o `--rolled-back <nombre>` para que se vuelva a aplicar en el próximo arranque), o completando `finished_at` en `_prisma_migrations`.
 
