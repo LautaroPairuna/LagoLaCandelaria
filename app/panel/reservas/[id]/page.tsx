@@ -19,7 +19,7 @@ import { actividadDeReserva, lineaDelModulo, nombreDeUnidad, nombreDelModulo, re
 import { InsigniaDeEstado } from "@/components/panel/insignia-de-estado"
 import { resumenDeAsistencia } from "@/lib/panel/asistencia"
 import { estadoVisible } from "@/lib/panel/estados"
-import { puedeVer } from "@/lib/panel/roles"
+import { panelesDeLaFicha, permisosDeFicha } from "@/lib/panel/ficha-reserva"
 import { exigirPanel } from "@/lib/panel/sesion"
 import { detalleDe } from "@/lib/reservas"
 import { datosDeReserva, plantillasWhatsapp } from "@/lib/panel/whatsapp"
@@ -32,12 +32,8 @@ const cuando = new Intl.DateTimeFormat("es-AR", { dateStyle: "short", timeStyle:
 const nombreDeContacto: Record<string, string> = { confirmacion: "Pedido de confirmación", ticket: "Ticket", libre: "Mensaje" }
 
 export default async function DetalleReserva({ params }: PageProps<"/panel/reservas/[id]">) {
-  const sesion = await exigirPanel("reservas", "puerta", "caja")
-  const veReservas = puedeVer(sesion.user.role, "reservas")
-  const veClientes = puedeVer(sesion.user.role, "clientes")
-  const marcaIngresos = puedeVer(sesion.user.role, "puerta")
-  const anulaCobros = marcaIngresos || puedeVer(sesion.user.role, "caja")
-  const volver = veReservas || marcaIngresos ? { href: "/panel/puerta", texto: "Volver a Puerta" } : { href: "/panel/caja", texto: "Volver a la Caja" }
+  const sesion = await exigirPanel(...panelesDeLaFicha)
+  const { veReservas, veClientes, marcaIngresos, anulaCobros, escribeWhatsapp, volver } = permisosDeFicha(sesion.user.role)
   const { id } = await params
   const numero = Number(id)
   if (!Number.isInteger(numero) || numero < 1) notFound()
@@ -76,7 +72,7 @@ export default async function DetalleReserva({ params }: PageProps<"/panel/reser
 
       <header className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold tracking-[0.16em] text-panel-naranja uppercase">
+          <p className="text-sm font-semibold text-panel-muted">
             {lineaDelModulo(reserva.modulo).nombre} · Reserva N.º {reserva.id}
           </p>
           <h1 className="font-display mt-2 text-4xl tracking-tight md:text-5xl">
@@ -190,7 +186,7 @@ export default async function DetalleReserva({ params }: PageProps<"/panel/reser
           <Dato termino="Teléfono">{reserva.cliente.telefono ?? "—"}</Dato>
           {telefono ? (
             <div className="flex flex-wrap gap-2 pt-3">
-              {veClientes || marcaIngresos ? (
+              {escribeWhatsapp ? (
                 <EnviarWhatsapp
                   tipo={reserva.estado === "CONFIRMADA" ? "ticket" : "libre"}
                   etiqueta={reserva.estado === "CONFIRMADA" ? "Mandar el ticket por WhatsApp" : "Escribir por WhatsApp"}

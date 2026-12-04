@@ -9,6 +9,7 @@ import { EncabezadoDeClientes } from "@/components/panel/pestanas-clientes"
 import { TablaDeReservas } from "@/components/panel/tabla-de-reservas"
 import { fechaLargaPanel } from "@/lib/panel/formato"
 import { llegadasDelDia } from "@/lib/panel/puerta"
+import { puedeVer } from "@/lib/panel/roles"
 import { exigirPanel } from "@/lib/panel/sesion"
 import { datosDeReserva, enviosDeTickets, plantillasWhatsapp, whatsappDe } from "@/lib/panel/whatsapp"
 import { esFechaIso, hoyEnElPredio, sumarDiasIso } from "@/lib/predio/fechas"
@@ -20,7 +21,8 @@ const hora = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "numeric"
 /// Las reservas confirmadas de un día, para mandarles el ticket con el QR: de a una
 /// eligiendo el mensaje, o todas seguidas con el envío guiado.
 export default async function TicketsQr({ searchParams }: PageProps<"/panel/clientes/tickets">) {
-  await exigirPanel("clientes")
+  const sesion = await exigirPanel("clientes")
+  const puedeConfirmar = puedeVer(sesion.user.role, "reservas")
   const params = await searchParams
   const hoy = hoyEnElPredio()
   const pedida = Array.isArray(params.fecha) ? params.fecha[0] : params.fecha
@@ -65,7 +67,8 @@ export default async function TicketsQr({ searchParams }: PageProps<"/panel/clie
         <TablaDeReservas
           llegadas={confirmadas}
           hoy={hoy}
-          puedeConfirmar
+          puedeConfirmar={puedeConfirmar}
+          puedeMarcar={puedeVer(sesion.user.role, "puerta")}
           extra={{
             titulo: "Ticket",
             celda: (llegada) => (

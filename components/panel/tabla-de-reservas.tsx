@@ -27,12 +27,15 @@ export function TablaDeReservas({
   llegadas,
   hoy,
   puedeConfirmar,
+  puedeMarcar = true,
   conFecha = false,
   extra,
 }: {
   llegadas: Llegada[]
   hoy: string
   puedeConfirmar: boolean
+  /// Check-in, payment and place changes are Puerta's job (reservas also sees Puerta).
+  puedeMarcar?: boolean
   /// En listas de varios días (la búsqueda) se muestra el día además del horario.
   conFecha?: boolean
   extra?: ColumnaExtra
@@ -89,14 +92,14 @@ export function TablaDeReservas({
                   )}
                 </td>
                 <td className="px-3 py-3">
-                  <Estado llegada={llegada} hoy={hoy} puedeConfirmar={puedeConfirmar} />
+                  <Estado llegada={llegada} hoy={hoy} puedeConfirmar={puedeConfirmar} puedeMarcar={puedeMarcar} />
                 </td>
                 {extra ? <td className="px-3 py-3">{extra.celda(llegada)}</td> : null}
                 <td className="px-3 py-3 text-right font-semibold whitespace-nowrap tabular-nums">
                   <Saldo llegada={llegada} />
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <FichaDeLlegada llegada={datosDeLlegada(llegada, hoy)} hoy={hoy} puedeConfirmar={puedeConfirmar} />
+                  <FichaDeLlegada llegada={datosDeLlegada(llegada, hoy)} hoy={hoy} puedeConfirmar={puedeConfirmar} puedeMarcar={puedeMarcar} />
                 </td>
               </tr>
             ))}
@@ -123,12 +126,12 @@ export function TablaDeReservas({
               </p>
               {extra ? <div className="mt-3">{extra.celda(llegada)}</div> : null}
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                <Estado llegada={llegada} hoy={hoy} puedeConfirmar={puedeConfirmar} />
+                <Estado llegada={llegada} hoy={hoy} puedeConfirmar={puedeConfirmar} puedeMarcar={puedeMarcar} />
                 <span className="text-base font-semibold">
                   <Saldo llegada={llegada} />
                 </span>
                 <span className="ml-auto">
-                  <FichaDeLlegada llegada={datosDeLlegada(llegada, hoy)} hoy={hoy} puedeConfirmar={puedeConfirmar} />
+                  <FichaDeLlegada llegada={datosDeLlegada(llegada, hoy)} hoy={hoy} puedeConfirmar={puedeConfirmar} puedeMarcar={puedeMarcar} />
                 </span>
               </div>
             </div>
@@ -141,7 +144,7 @@ export function TablaDeReservas({
 
 /// La etiqueta del estado se toca para cambiarlo; el ingreso y la salida los marca Puerta
 /// (y quien tiene reservas, que también ve Puerta).
-function Estado({ llegada, hoy, puedeConfirmar }: { llegada: Llegada; hoy: string; puedeConfirmar: boolean }) {
+function Estado({ llegada, hoy, puedeConfirmar, puedeMarcar }: { llegada: Llegada; hoy: string; puedeConfirmar: boolean; puedeMarcar: boolean }) {
   return (
     <EstadoEditable
       id={llegada.id}
@@ -152,7 +155,7 @@ function Estado({ llegada, hoy, puedeConfirmar }: { llegada: Llegada; hoy: strin
       hasta={llegada.hasta}
       hoy={hoy}
       puedeConfirmar={puedeConfirmar}
-      puedeMarcar
+      puedeMarcar={puedeMarcar}
     />
   )
 }

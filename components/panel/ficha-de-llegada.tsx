@@ -56,25 +56,27 @@ const sombra = "shadow-[0_8px_28px_rgba(58,42,24,0.06)]"
 
 /// La ficha de una reserva dentro de Puerta: se abre de costado (pantalla completa en el
 /// celular) con todo lo que se hace en la entrada, separado en ingreso, cobro y cambios.
-export function FichaDeLlegada({ llegada, hoy, puedeConfirmar }: { llegada: DatosDeLlegada; hoy: string; puedeConfirmar: boolean }) {
+/// `puedeMarcar`: check-in, payment and place changes are Puerta's job (reservas also sees
+/// Puerta). Without it the sheet only shows the data and the links.
+export function FichaDeLlegada({ llegada, hoy, puedeConfirmar, puedeMarcar = true }: { llegada: DatosDeLlegada; hoy: string; puedeConfirmar: boolean; puedeMarcar?: boolean }) {
   const [abierta, setAbierta] = useState(false)
   return (
     <>
       <button
         type="button"
         onClick={() => setAbierta(true)}
-        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-panel-ink px-4 text-sm font-semibold whitespace-nowrap text-white hover:bg-panel-tostado"
+        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-panel-verde px-4 text-sm font-semibold whitespace-nowrap text-white hover:bg-panel-tostado"
         aria-label={`Abrir la ficha de ${llegada.titular}`}
       >
         <PanelRightOpen className="size-4" aria-hidden />
         Abrir
       </button>
-      {abierta ? <Ficha llegada={llegada} hoy={hoy} puedeConfirmar={puedeConfirmar} onCerrar={() => setAbierta(false)} /> : null}
+      {abierta ? <Ficha llegada={llegada} hoy={hoy} puedeConfirmar={puedeConfirmar} puedeMarcar={puedeMarcar} onCerrar={() => setAbierta(false)} /> : null}
     </>
   )
 }
 
-function Ficha({ llegada, hoy, puedeConfirmar, onCerrar }: { llegada: DatosDeLlegada; hoy: string; puedeConfirmar: boolean; onCerrar: () => void }) {
+function Ficha({ llegada, hoy, puedeConfirmar, puedeMarcar, onCerrar }: { llegada: DatosDeLlegada; hoy: string; puedeConfirmar: boolean; puedeMarcar: boolean; onCerrar: () => void }) {
   const dialogo = useRef<HTMLDialogElement>(null)
   // Se abre como modal al montarse: el foco queda adentro y Escape la cierra.
   useEffect(() => {
@@ -116,9 +118,9 @@ function Ficha({ llegada, hoy, puedeConfirmar, onCerrar }: { llegada: DatosDeLle
               hasta={llegada.hasta}
               hoy={hoy}
               puedeConfirmar={puedeConfirmar}
-              puedeMarcar
+              puedeMarcar={puedeMarcar}
             />
-            <span className="text-sm text-panel-muted">Tocá el estado para cambiarlo.</span>
+            {puedeMarcar || puedeConfirmar ? <span className="text-sm text-panel-muted">Tocá el estado para cambiarlo.</span> : null}
           </div>
           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             <Dato termino="Día">{fechaLarga(llegada.desde)}</Dato>
@@ -130,8 +132,12 @@ function Ficha({ llegada, hoy, puedeConfirmar, onCerrar }: { llegada: DatosDeLle
           </dl>
         </section>
 
-        <SeccionIngreso llegada={llegada} otroDia={otroDia} />
-        <SeccionCobro llegada={llegada} otroDia={otroDia} />
+        {puedeMarcar ? (
+          <>
+            <SeccionIngreso llegada={llegada} otroDia={otroDia} />
+            <SeccionCobro llegada={llegada} otroDia={otroDia} />
+          </>
+        ) : null}
 
         <section className={cn("rounded-3xl bg-white p-4", sombra)} aria-labelledby={`cambios-${llegada.id}`}>
           <h3 id={`cambios-${llegada.id}`} className="font-display text-xl tracking-tight">
@@ -149,7 +155,7 @@ function Ficha({ llegada, hoy, puedeConfirmar, onCerrar }: { llegada: DatosDeLle
               Ver la reserva completa
             </Link>
           </div>
-          {!llegada.ingreso && llegada.asistencia.adentro + llegada.asistencia.salieron === 0 && llegada.hasta >= hoy ? <ReasignarLugar reservaId={llegada.id} className="mt-3" /> : null}
+          {puedeMarcar && !llegada.ingreso && llegada.asistencia.adentro + llegada.asistencia.salieron === 0 && llegada.hasta >= hoy ? <ReasignarLugar reservaId={llegada.id} className="mt-3" /> : null}
           {!llegada.modificable ? <p className="mt-2 text-xs text-panel-muted">El día y las personas se cambian desde la reserva completa o por WhatsApp con el titular.</p> : null}
         </section>
       </div>
@@ -169,7 +175,7 @@ function Dato({ termino, children }: { termino: string; children: ReactNode }) {
 const botonGrande = (activo = false) =>
   cn(
     "flex min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-sm font-bold transition disabled:opacity-50",
-    activo ? "border-[#2e7d32] bg-[#e6f5e4] text-[#1b5e20]" : "border-panel-line bg-white hover:border-panel-ink",
+    activo ? "border-[#2e7d32] bg-[#e6f5e4] text-[#1b5e20]" : "border-panel-line bg-white hover:border-panel-verde",
   )
 
 function SeccionIngreso({ llegada, otroDia }: { llegada: DatosDeLlegada; otroDia: "futuro" | "pasado" | null }) {
@@ -419,7 +425,7 @@ function IngresoPorCantidad({ llegada, onListo }: { llegada: DatosDeLlegada; onL
         <Contador etiqueta="Adultos" ayuda={`faltan ${faltanAdultos}`} valor={adultos} maximo={faltanAdultos} onCambiar={setAdultos} />
         <Contador etiqueta="Menores" ayuda={`faltan ${faltanMenores}`} valor={menores} maximo={faltanMenores} onCambiar={setMenores} />
       </div>
-      <button type="submit" disabled={pendiente || !entran} className="h-12 w-full rounded-full bg-panel-ink font-bold text-white hover:bg-panel-tostado disabled:opacity-50">
+      <button type="submit" disabled={pendiente || !entran} className="h-12 w-full rounded-full bg-panel-verde font-bold text-white hover:bg-panel-tostado disabled:opacity-50">
         {entran ? `Registrar el ingreso de ${entran}` : "Registrar el ingreso"}
       </button>
     </form>
@@ -427,7 +433,7 @@ function IngresoPorCantidad({ llegada, onListo }: { llegada: DatosDeLlegada; onL
 }
 
 function Contador({ etiqueta, ayuda, valor, maximo, onCambiar }: { etiqueta: string; ayuda: string; valor: number; maximo: number; onCambiar: (valor: number) => void }) {
-  const boton = "grid size-11 shrink-0 place-items-center rounded-full border-2 border-panel-line bg-white text-xl font-bold hover:border-panel-ink disabled:opacity-40"
+  const boton = "grid size-11 shrink-0 place-items-center rounded-full border-2 border-panel-line bg-white text-xl font-bold hover:border-panel-verde disabled:opacity-40"
   return (
     <div>
       <p className="text-sm font-semibold">

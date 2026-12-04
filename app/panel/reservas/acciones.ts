@@ -5,6 +5,7 @@ import { z } from "zod"
 
 import { accion, exigir, type Resultado } from "@/lib/errores"
 import { anotar } from "@/lib/panel/actividad"
+import { puedeResponder } from "@/lib/panel/respuesta-de-confirmacion"
 import { permisoParaAccion } from "@/lib/panel/sesion"
 import { db } from "@/lib/prisma"
 
@@ -62,7 +63,7 @@ export async function confirmarVarias(ids: number[]): Promise<Resultado<{ confir
 /// Anota que se abrió el WhatsApp con el ticket, para que el envío guiado siga con la próxima.
 export async function marcarTicketEnviado(id: number): Promise<Resultado> {
   return accion("marcarTicketEnviado", async () => {
-    const sesion = await permisoParaAccion("reservas", "puerta")
+    const sesion = await permisoParaAccion("reservas", "puerta", "clientes")
     const reservaId = idDeReserva.parse(id)
     const { count } = await db().reserva.updateMany({ where: { id: reservaId, estado: "CONFIRMADA" }, data: { ticketEnviadoEn: new Date() } })
     const reserva = count ? await db().reserva.findUnique({ where: { id: reservaId }, select: { clienteId: true } }) : null
@@ -77,10 +78,13 @@ export async function cancelarReserva(id: number): Promise<Resultado> {
   return accion("cancelarReserva", async () => {
     const sesion = await permisoParaAccion("reservas")
     const reservaId = idDeReserva.parse(id)
-    const [, { count }] = await db().$transaction([
-      db().ocupacion.deleteMany({ where: { reservaId } }),
-      db().reserva.updateMany({ where: { id: reservaId, estado: { not: "CANCELADA" } }, data: { estado: "CANCELADA" } }),
-    ])
+    // Every writer locks the reservation row first and its places after, so two of them
+    // on the same reservation wait for each other instead of deadlocking.
+    const count = await db().$transaction(async (tx) => {
+      const cambio = await tx.reserva.updateMany({ where: { id: reservaId, estado: { not: "CANCELADA" } }, data: { estado: "CANCELADA" } })
+      if (cambio.count) await tx.ocupacion.deleteMany({ where: { reservaId } })
+      return cambio.count
+    })
     revalidatePath("/panel", "layout")
     exigir(count > 0, "Esta reserva ya estaba cancelada. Ya te mostramos cómo quedó.")
     await anotar(sesion, { seccion: "reservas", accion: "canceló", detalle: `Canceló la reserva ${reservaId}, ${await describirReserva(reservaId)}`, reservaId })
@@ -94,21 +98,28 @@ const respuestas = z.enum(["CONFIRMO", "CANCELO", "SIN_RESPUESTA"])
 /// y se liberan los lugares.
 export async function responderConfirmacion(id: number, respuesta: z.input<typeof respuestas>): Promise<Resultado> {
   return accion("responderConfirmacion", async () => {
-    const sesion = await permisoParaAccion("reservas")
+    const sesion = await permisoParaAccion("reservas", "clientes")
     const reservaId = idDeReserva.parse(id)
     const valor = respuestas.parse(respuesta)
-    if (valor === "CANCELO") {
-      await db().$transaction([
-        db().ocupacion.deleteMany({ where: { reservaId } }),
-        db().reserva.update({ where: { id: reservaId }, data: { estado: "CANCELADA", confirmacion: "CANCELO", confirmacionEn: new Date() } }),
-      ])
-    } else {
-      await db().reserva.update({
-        where: { id: reservaId },
-        data: valor === "CONFIRMO" ? { confirmacion: "CONFIRMO", confirmacionEn: new Date() } : { confirmacion: null, confirmacionEn: null },
-      })
-    }
+    exigir(puedeResponder(sesion.user.role, valor), "Para cancelar la reserva hace falta el permiso de Reservas. Pedíselo a Dirección.")
+    // A cancelled reservation keeps its answer: the write only applies while it is not cancelled.
+    const vigente = { id: reservaId, estado: { not: "CANCELADA" as const } }
+    const count =
+      valor === "CANCELO"
+        ? await db().$transaction(async (tx) => {
+            const cambio = await tx.reserva.updateMany({ where: vigente, data: { estado: "CANCELADA", confirmacion: "CANCELO", confirmacionEn: new Date() } })
+            if (cambio.count) await tx.ocupacion.deleteMany({ where: { reservaId } })
+            return cambio.count
+          })
+        : (
+            await db().reserva.updateMany({
+              where: vigente,
+              data: valor === "CONFIRMO" ? { confirmacion: "CONFIRMO", confirmacionEn: new Date() } : { confirmacion: null, confirmacionEn: null },
+            })
+          ).count
     revalidatePath("/panel", "layout")
+    if (!count) exigir(await db().reserva.count({ where: { id: reservaId } }), "Esa reserva ya no existe. Actualizá la página.")
+    exigir(count > 0, "Esta reserva ya estaba cancelada. Actualizá la página para ver cómo quedó.")
     const texto = { CONFIRMO: "confirmó que viene", CANCELO: "avisó que no viene (cancelada)", SIN_RESPUESTA: "volvió a sin respuesta" }[valor]
     await anotar(sesion, { seccion: "reservas", accion: valor === "CANCELO" ? "canceló" : "confirmación", detalle: `Reserva ${reservaId}: ${texto}. ${await describirReserva(reservaId)}`, reservaId })
     return { ok: true }

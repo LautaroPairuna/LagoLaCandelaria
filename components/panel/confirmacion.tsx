@@ -24,10 +24,13 @@ type Opcion = { id: string; nombre: string; icono: LucideIcon; clase?: string; h
 /// escribirle por WhatsApp y anotar la respuesta.
 export function AccionesDeConfirmacion({
   reserva,
+  cancela,
   destinatario,
   plantillas,
 }: {
   reserva: Pick<ParaConfirmar, "id" | "confirmacion" | "titular" | "codigo">
+  /// Only with the Reservas permission: "no viene" cancels the reservation.
+  cancela: boolean
   destinatario: Destinatario
   plantillas: Plantilla[]
 }) {
@@ -67,16 +70,20 @@ export function AccionesDeConfirmacion({
     ...(reserva.confirmacion === null
       ? [
           { id: "confirmo", nombre: "Confirmó", icono: Check, clase: "text-[#2e7d32]", hacer: () => responder("CONFIRMO", `Listo: ${reserva.titular} confirmó que viene.`) },
-          {
-            id: "cancelo",
-            nombre: "No viene (se cancela)",
-            icono: X,
-            clase: "text-[#c62828]",
-            hacer: async () => {
-              if ((await confirmar(`¿${reserva.titular} avisó que no viene? La reserva se cancela y se liberan los lugares.`, { aceptar: "No viene, cancelar", peligro: true }))) responder("CANCELO", "Listo: la reserva quedó cancelada.")
-              else setPosicion(null)
-            },
-          },
+          ...(cancela
+            ? [
+                {
+                  id: "cancelo",
+                  nombre: "No viene (se cancela)",
+                  icono: X,
+                  clase: "text-[#c62828]",
+                  hacer: async () => {
+                    if ((await confirmar(`¿${reserva.titular} avisó que no viene? La reserva se cancela y se liberan los lugares.`, { aceptar: "No viene, cancelar", peligro: true }))) responder("CANCELO", "Listo: la reserva quedó cancelada.")
+                    else setPosicion(null)
+                  },
+                },
+              ]
+            : []),
         ]
       : reserva.confirmacion === "CONFIRMO"
         ? [{ id: "deshacer", nombre: "Volver a sin respuesta", icono: RotateCcw, hacer: () => responder("SIN_RESPUESTA", "Listo: volvió a sin respuesta.") }]
@@ -93,7 +100,7 @@ export function AccionesDeConfirmacion({
         aria-label={`Confirmación de ${reserva.codigo}: ${respuesta.nombre}${destinatario.whatsapp ? "" : ", sin celular válido"}. Acciones`}
         disabled={pendiente || !opciones.length}
         onClick={(evento) => setPosicion(abierto ? null : posicionDelMenu(evento.currentTarget))}
-        className={cn("inline-flex h-9 items-center gap-1 rounded-full px-3 text-sm font-bold whitespace-nowrap ring-offset-2 hover:ring-2 hover:ring-panel-ink/20 disabled:opacity-70", respuesta.clase)}
+        className={cn("inline-flex h-9 items-center gap-1 rounded-full px-3 text-sm font-bold whitespace-nowrap ring-offset-2 hover:ring-2 hover:ring-panel-verde/20 disabled:opacity-70", respuesta.clase)}
       >
         {pendiente ? "Guardando…" : respuesta.nombre}
         {opciones.length ? <ChevronDown className="size-4" aria-hidden /> : null}

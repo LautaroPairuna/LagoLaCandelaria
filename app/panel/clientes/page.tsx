@@ -9,6 +9,7 @@ import { TablaDeReservas } from "@/components/panel/tabla-de-reservas"
 import { paraConfirmar, type ParaConfirmar } from "@/lib/panel/confirmaciones"
 import { fechaLargaPanel } from "@/lib/panel/formato"
 import { llegadasPorIds } from "@/lib/panel/puerta"
+import { puedeVer } from "@/lib/panel/roles"
 import { exigirPanel } from "@/lib/panel/sesion"
 import { datosDeReserva, plantillasWhatsapp, whatsappDe } from "@/lib/panel/whatsapp"
 import { esFechaIso, hoyEnElPredio, sumarDiasIso } from "@/lib/predio/fechas"
@@ -26,7 +27,8 @@ const sombra = "shadow-[0_8px_28px_rgba(58,42,24,0.06)]"
 /// Las reservas de un día (por defecto, mañana) para pedirles que confirmen por WhatsApp
 /// y anotar qué respondieron.
 export default async function Confirmaciones({ searchParams }: PageProps<"/panel/clientes">) {
-  await exigirPanel("clientes")
+  const sesion = await exigirPanel("clientes")
+  const puedeConfirmar = puedeVer(sesion.user.role, "reservas")
   const params = await searchParams
   const hoy = hoyEnElPredio()
   const pedida = primero(params.fecha)
@@ -84,7 +86,8 @@ export default async function Confirmaciones({ searchParams }: PageProps<"/panel
         <TablaDeReservas
           llegadas={llegadas}
           hoy={hoy}
-          puedeConfirmar
+          puedeConfirmar={puedeConfirmar}
+          puedeMarcar={puedeVer(sesion.user.role, "puerta")}
           extra={{
             titulo: "Confirmación",
             celda: (llegada) => {
@@ -93,6 +96,7 @@ export default async function Confirmaciones({ searchParams }: PageProps<"/panel
               return (
                 <AccionesDeConfirmacion
                   reserva={reserva}
+                  cancela={puedeConfirmar}
                   plantillas={plantillas}
                   destinatario={{ reservaId: llegada.id, titular: llegada.titular, whatsapp: whatsappDe(llegada.telefono), datos: datosDeReserva(llegada) }}
                 />
