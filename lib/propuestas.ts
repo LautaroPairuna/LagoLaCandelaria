@@ -346,7 +346,15 @@ const visitasViejas: Record<string, [string, string?]> = {
   educativa: ["estudiantil", "salida"],
 }
 
+export function enlaceDeReserva(propuesta?: string, opcion?: string) {
+  const params = new URLSearchParams()
+  if (propuesta) params.set("propuesta", propuesta)
+  if (propuesta && opcion) params.set("opcion", opcion)
+  const query = params.toString()
+  return `/propuestas${query ? `?${query}` : ""}`
+}
+
 export function destinoDeVisitaVieja(visita: string | undefined) {
   const destino = visita ? visitasViejas[visita] : undefined
-  return destino ? `/?propuesta=${destino[0]}${destino[1] ? `&opcion=${destino[1]}` : ""}#como-reservar` : null
+  return destino ? enlaceDeReserva(destino[0], destino[1]) : null
 }

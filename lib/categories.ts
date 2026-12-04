@@ -1,4 +1,5 @@
 import type { ZoneId } from "@/lib/offers"
+import { enlaceDeReserva } from "@/lib/propuestas"
 import type { VisitType } from "@/lib/site"
 
 /**
@@ -1454,11 +1455,7 @@ export function reserveHref(item: { reserve?: { visita?: VisitType; intereses: s
     restaurante: ["familia"],
   }
   const destino = item.reserve?.visita ? destinos[item.reserve.visita] : item.reserve ? ["aventura"] : undefined
-  const params = new URLSearchParams()
-  if (destino) params.set("propuesta", destino[0])
-  if (destino?.[1]) params.set("opcion", destino[1])
-  const query = params.toString()
-  return `/${query ? `?${query}` : ""}#como-reservar`
+  return enlaceDeReserva(destino?.[0], destino?.[1])
 }
 
 export const activityRedirects: Record<string, string> = {

@@ -6,7 +6,12 @@ import { urlSitio } from "@/lib/url-sitio"
 export default function sitemap(): MetadataRoute.Sitemap {
   const rutas = [
     "/",
+    "/propuestas",
     "/actividades",
+    "/instalaciones",
+    "/nosotros",
+    "/el-lugar",
+    "/contacto",
     "/estadia",
     "/restaurante",
     "/cotizar",

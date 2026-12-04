@@ -40,7 +40,7 @@ export function RestaurantCatalog({ items }: { items: RestaurantMenuItem[] }) {
   }, [category, items, query])
 
   return (
-    <section
+    <section data-revelar
       id="carta"
       className="bg-[#512f32] px-5 py-14 text-cream md:px-8 md:py-20"
       aria-labelledby="carta-titulo"
@@ -49,7 +49,7 @@ export function RestaurantCatalog({ items }: { items: RestaurantMenuItem[] }) {
         <p className="text-xs font-bold tracking-[0.18em] text-[#e5c69a] uppercase">
           Para comer
         </p>
-        <h2 id="carta-titulo" className="font-display mt-2 text-4xl tracking-tight md:text-6xl">
+        <h2 id="carta-titulo" className="font-display mt-2 text-3xl tracking-tight md:text-4xl">
           Carta del restaurante
         </h2>
         <p className="mt-3 max-w-2xl text-cream/80">

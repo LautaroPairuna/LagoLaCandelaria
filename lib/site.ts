@@ -1,11 +1,25 @@
 export const place = "Tristán Suárez, partido de Ezeiza"
 export const hectares = "27 hectáreas"
+export const direccion = "Blas Parera 6100, Tristán Suárez"
 
 export const nav = [
-  { href: "/#actividades", id: "actividades", label: "Actividades" },
-  { href: "/#como-reservar", id: "como-reservar", label: "Reservas" },
-  { href: "/#mas-informacion", id: "mas-informacion", label: "Más información" },
+  { href: "/propuestas", label: "Propuestas" },
+  { href: "/actividades", label: "Actividades" },
+  { href: "/instalaciones", label: "Instalaciones" },
+  { href: "/nosotros", label: "Nosotros" },
+  { href: "/el-lugar", label: "El lugar" },
+  { href: "/contacto", label: "Contacto" },
+  { href: "/mi-reserva", label: "Ver mi reserva" },
 ] as const
+
+export const slugsDeActividades = ["lago", "parque-aereo", "playa", "canchas"]
+
+export const fichasDeInstalaciones: { tipo: "categoria" | "estadia"; slug: string }[] = [
+  { tipo: "categoria", slug: "parrillas" },
+  { tipo: "categoria", slug: "playa" },
+  { tipo: "estadia", slug: "bungalows" },
+  { tipo: "categoria", slug: "bar" },
+]
 
 export const mapUrl =
   "https://www.google.com/maps/place/Lago+La+Candelaria/@-34.8495886,-58.6060408,17z/data=!3m1!4b1!4m6!3m5!1s0x95bcdb11cd937a39:0x5fa0bb17951d6f48!8m2!3d-34.8495886!4d-58.6060408!16s%2Fg%2F11nrrb8g4y"

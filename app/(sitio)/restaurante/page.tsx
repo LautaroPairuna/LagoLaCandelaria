@@ -33,7 +33,7 @@ export default async function RestaurantePage() {
         {encabezado.texto}
       </PageHero>
 
-      <section className="mx-auto max-w-[1120px] px-5 py-16 md:px-8 md:py-24">
+      <section data-revelar className="mx-auto max-w-[1280px] px-5 py-16 md:px-8 md:py-24">
         <ol>
           {sectors.map((sector, index) => (
             <li key={sector.name} className="grid gap-3 border-t border-ink/15 py-8 md:grid-cols-[6rem_0.8fr_1.2fr] md:items-baseline md:gap-8">

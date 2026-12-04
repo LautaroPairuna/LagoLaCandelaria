@@ -4,6 +4,8 @@ import { headers } from "next/headers"
 import { z } from "zod"
 
 import type { Modulo } from "@/generated/prisma/enums"
+import { propuestaEstudiantilReservable } from "@/lib/contenido/estudiantiles"
+import { seccionesEstudiantilesDelSitio } from "@/lib/contenido/leer"
 import { categorias, diasEspeciales, entradaDeBungalow, unidadesDeLaWeb } from "@/lib/disponibilidad"
 import { accion, ErrorHumano, exigir, mensajesDelSitio, type Resultado } from "@/lib/errores"
 import { limiteAlcanzado, registrarUso } from "@/lib/limite"
@@ -385,10 +387,17 @@ export async function cancelarMiReserva(token: string): Promise<Resultado> {
       if (reserva.estado === "CANCELADA") return { ok: true }
       exigir(!reserva.ingresoEn && deFechaDb(reserva.desde) >= hoyEnElPredio(), "Esta reserva ya no se puede cancelar por la web. Escribinos por WhatsApp.")
       const nota = `Cancelada por el cliente desde la web el ${fechaLarga(hoyEnElPredio()).toLowerCase()}.`
-      await db().$transaction([
-        db().ocupacion.deleteMany({ where: { reservaId: reserva.id } }),
-        db().reserva.update({ where: { id: reserva.id }, data: { estado: "CANCELADA", confirmacion: "CANCELO", confirmacionEn: new Date(), notas: [reserva.notas, nota].filter(Boolean).join("\n") } }),
-      ])
+      // Reservation row first, places after (the panel locks in the same order). If the panel
+      // cancelled it a moment ago, there is nothing left to do.
+      const cancelada = await db().$transaction(async (tx) => {
+        const cambio = await tx.reserva.updateMany({
+          where: { id: reserva.id, estado: { not: "CANCELADA" } },
+          data: { estado: "CANCELADA", confirmacion: "CANCELO", confirmacionEn: new Date(), notas: [reserva.notas, nota].filter(Boolean).join("\n") },
+        })
+        if (cambio.count) await tx.ocupacion.deleteMany({ where: { reservaId: reserva.id } })
+        return cambio.count > 0
+      })
+      if (!cancelada) return { ok: true }
       await anotarDelCliente({ accion: "canceló", detalle: `Canceló su reserva ${reserva.id} (${reserva.codigo}) desde la web`, reservaId: reserva.id })
       return { ok: true }
     },
@@ -401,6 +410,7 @@ const dietas = z.object({ celiacos: cantidad, vegetarianos: cantidad, veganos: c
 const pedidoDeGrupo = z.object({
   tipo: z.enum(["CAMPAMENTO", "SALIDA_EDUCATIVA", "VIAJE_EGRESADOS", "ACTIVIDAD_AVENTURA"]),
   modalidad: z.string().trim().max(80, "Elegí una de las modalidades."),
+  propuestaId: z.string().max(40).optional(),
   institucion: z.string().trim().min(2, "Escribí el nombre de la institución.").max(120, "Es muy largo: dejalo en 120 letras o menos."),
   direccion: z.string().trim().max(160, "Es muy larga: dejala en 160 letras o menos."),
   responsable: z.object({ nombre, apellido: nombre, cargo: z.string().trim().min(2, "Contanos qué rol tenés en el grupo.").max(80, "Es muy largo: dejalo en 80 letras o menos."), telefono, email }),
@@ -416,6 +426,8 @@ const pedidoDeGrupo = z.object({
 export async function enviarPedidoDeGrupo(pedido: z.input<typeof pedidoDeGrupo>): Promise<ResultadoReserva> {
   return reservar("enviarPedidoDeGrupo", async () => {
     const datos = pedidoDeGrupo.parse(pedido)
+    const elegida = datos.propuestaId ? propuestaEstudiantilReservable(await seccionesEstudiantilesDelSitio(), datos.propuestaId) : undefined
+    exigir(!datos.propuestaId || elegida, "Esa propuesta no está disponible por ahora. Elegí otra o escribinos por WhatsApp.")
     exigir(
       fechaReservable(datos.desde) && fechaReservable(datos.hasta) && datos.hasta >= datos.desde,
       "Revisá las fechas: el ingreso tiene que ser de hoy en adelante y el egreso, el mismo día o después.",
@@ -441,7 +453,7 @@ export async function enviarPedidoDeGrupo(pedido: z.input<typeof pedidoDeGrupo>)
         institucion: datos.institucion,
         cargo: datos.responsable.cargo,
         edadesGrupo: datos.edades,
-        propuesta: datos.modalidad.slice(0, 120) || null,
+        propuesta: (elegida?.titulo ?? datos.modalidad).slice(0, 120) || null,
         notas: datos.observaciones || null,
         grupo: { adultos: datos.acompanantes, menores: datos.participantes, sinCargo: 0 },
         cotizacion: cotizacionAConfirmar,

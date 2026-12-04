@@ -1,6 +1,7 @@
 import type { Campo } from "@/lib/contenido/campos"
 import { camposDePropuestaEstudiantil, propuestaEstudiantilDe, propuestasEstudiantiles, type PropuestaEstudiantilEditable } from "@/lib/contenido/estudiantiles"
 import { camposDeFicha, fichaDe, fichasDeActividades, fichasDeEstadias, type FichaEditable } from "@/lib/contenido/fichas"
+import { enlaceDeReserva } from "@/lib/propuestas"
 import { contenidoPorDefecto, secciones, type ClaveFija, type SeccionesFijas } from "@/lib/contenido/secciones"
 
 /// Todas las secciones editables: las fijas, una por ficha de actividad o estadía y una
@@ -18,12 +19,13 @@ export type Grupo = keyof typeof grupos
 export type Definicion = { clave: string; nombre: string; descripcion: string; grupo: Grupo; campos: Campo[]; porDefecto: unknown; dondeSeVe: string }
 
 const dondeSeVeFija: Record<ClaveFija, string> = {
-  contacto: "/#contacto",
+  contacto: "/contacto",
   inicio: "/",
-  propuestas: "/#como-reservar",
+  propuestas: "/propuestas",
   paginas: "/actividades",
+  paginasDelMenu: "/propuestas",
   reglamentos: "/reglamento/finde",
-  resenas: "/#ubicacion",
+  resenas: "/nosotros",
 }
 
 export const registro: Definicion[] = [
@@ -50,7 +52,7 @@ export const registro: Definicion[] = [
     grupo: "estudiantiles" as const,
     campos: camposDePropuestaEstudiantil,
     porDefecto: propuestaEstudiantilDe(propuesta),
-    dondeSeVe: `/?propuesta=estudiantil&opcion=${propuesta.id}#como-reservar`,
+    dondeSeVe: enlaceDeReserva("estudiantil", propuesta.id),
   })),
 ]
 

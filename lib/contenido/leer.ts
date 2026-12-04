@@ -6,6 +6,7 @@ import { cache } from "react"
 import { esquemaDe } from "@/lib/contenido/campos"
 import { aplicarFicha, fichasDeActividades, fichasDeEstadias } from "@/lib/contenido/fichas"
 import { seccionesEstudiantilesCon } from "@/lib/contenido/estudiantiles"
+import { CLAVE_DE_PROGRAMACION, programacionDeFabrica, programacionGuardada, type Programacion } from "@/lib/contenido/programacion"
 import { armarContenido, definicionDe, registro, type ContenidoDelSitio } from "@/lib/contenido/registro"
 import { db } from "@/lib/prisma"
 
@@ -50,6 +51,21 @@ export async function fichasDelSitio() {
 export async function seccionesEstudiantilesDelSitio() {
   return seccionesEstudiantilesCon((await contenidoDelSitio()).estudiantiles)
 }
+
+/// La programación de actividades guardada desde el panel, o la de fábrica.
+export const programacionDelSitio = cache(async (): Promise<Programacion> => {
+  await connection()
+  try {
+    const fila = await db().contenido.findUnique({ where: { clave: CLAVE_DE_PROGRAMACION }, select: { valor: true } })
+    if (!fila) return programacionDeFabrica
+    const leida = programacionGuardada(fila.valor)
+    if (leida === programacionDeFabrica) console.error("[contenido] la programación guardada no es válida, se muestra la de fábrica")
+    return leida
+  } catch (error) {
+    console.error(`[contenido] no se pudo leer la programación, se muestra la de fábrica: ${error instanceof Error ? error.message.slice(0, 200) : String(error)}`)
+  }
+  return programacionDeFabrica
+})
 
 export async function guardarSeccion(clave: string, valor: unknown, usuario: string) {
   await db().contenido.upsert({

@@ -1,12 +1,7 @@
-import { EquipoFotos } from "@/components/equipo-fotos"
-import { GoogleReviews } from "@/components/google-reviews"
-import { PlaceMap } from "@/components/place-map"
-import { VideoFondo } from "@/components/video-fondo"
-import { fotoUrl } from "@/lib/fotos"
 import { canalesDe, type Canal as Channel, type IdDeCanal as ChannelId } from "@/lib/contenido/derivados"
-import { contenidoDelSitio } from "@/lib/contenido/leer"
+import type { Contacto } from "@/lib/contenido/secciones"
 
-const directIds = ["whatsapp", "phone", "mail"] as const satisfies readonly ChannelId[]
+const directIds = ["whatsapp", "whatsappGrupos", "phone", "mail"] as const satisfies readonly ChannelId[]
 const socialIds = ["facebook", "instagram", "youtube", "tiktok"] as const satisfies readonly ChannelId[]
 
 const shell =
@@ -14,6 +9,7 @@ const shell =
 
 const surfaces: Record<ChannelId, string> = {
   whatsapp: "bg-[#25D366] text-[#05351c] shadow-[0_16px_34px_rgba(7,94,84,0.28)]",
+  whatsappGrupos: "bg-[#25D366] text-[#05351c] shadow-[0_16px_34px_rgba(7,94,84,0.28)]",
   phone: "bg-[#24362c] text-[#f6f1e6] shadow-[0_16px_34px_rgba(36,54,44,0.3)]",
   mail: "bg-[#C5221F] text-white shadow-[0_16px_34px_rgba(197,34,31,0.32)]",
   facebook: "bg-[#0F5CC4] text-white shadow-[0_16px_34px_rgba(24,119,242,0.32)]",
@@ -32,7 +28,7 @@ function pick(channels: Channel[], ids: readonly ChannelId[]) {
 }
 
 function Mark({ id }: { id: ChannelId }) {
-  if (id === "whatsapp") {
+  if (id === "whatsapp" || id === "whatsappGrupos") {
     return (
       <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#075E54] text-white shadow-[0_8px_16px_rgba(7,94,84,0.28)]">
         <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
@@ -137,7 +133,7 @@ function ChannelDetail({ channel, layout }: { channel: Channel; layout: "direct"
   if (layout === "direct" && channel.detail.includes("@")) {
     const at = channel.detail.indexOf("@")
     return (
-      <span className="mt-1 block font-display text-[1.2rem] leading-[1.15] font-semibold tracking-tight">
+      <span className="mt-1 block font-display text-[1.05rem] leading-[1.15] font-semibold tracking-tight">
         {channel.detail.slice(0, at)}
         <span className="block">{channel.detail.slice(at)}</span>
       </span>
@@ -148,7 +144,7 @@ function ChannelDetail({ channel, layout }: { channel: Channel; layout: "direct"
     <span
       className={
         layout === "direct"
-          ? "mt-1 block font-display text-[1.45rem] leading-tight font-semibold tracking-tight"
+          ? "mt-1 block font-display text-[1.35rem] leading-tight font-semibold tracking-tight whitespace-nowrap"
           : "mt-1 block text-[0.82rem] leading-snug font-semibold"
       }
     >
@@ -180,73 +176,24 @@ function ChannelCard({ channel, layout }: { channel: Channel; layout: "direct" |
   )
 }
 
-export async function AboutPlace() {
-  const { contacto, inicio } = await contenidoDelSitio()
+export function CanalesDeContacto({ contacto }: { contacto: Contacto }) {
   const channels = canalesDe(contacto)
   return (
-    <div className="text-ink" id="mas-informacion" data-nav="mas-informacion">
-      <section id="nosotros" aria-labelledby="nosotros-titulo" className="nosotros-ground">
-        <div className="mx-auto max-w-[1120px] px-5 py-20 md:px-8 md:py-28">
-        <div data-scroll-focus className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-16">
-          <div>
-            <p className="kicker">Nosotros</p>
-            <h2 id="nosotros-titulo" className="font-display mt-3 text-5xl leading-[0.95] tracking-tight md:text-7xl">
-              {inicio.nosotrosTitulo}
-            </h2>
-            <p className="font-display mt-6 max-w-xl text-[1.65rem] leading-[1.25] tracking-tight text-balance md:text-3xl">
-              {inicio.nosotrosTexto}
-            </p>
-          </div>
-          <figure className="team-print">
-            <EquipoFotos fotos={inicio.fotosDelEquipo.map((item) => item.foto)} />
-            <figcaption>Equipo de Lago La Candelaria</figcaption>
-          </figure>
-        </div>
-
-        <div id="contacto" data-scroll-focus className="mt-16 scroll-mt-24 text-center md:mt-20">
-          <h3 className="font-display text-4xl tracking-tight md:text-6xl">¡Contactanos!</h3>
-          <ul aria-label="Canales directos" className="mt-8 grid grid-cols-1 gap-4 text-left md:grid-cols-3">
-            {pick(channels, directIds).map((channel) => (
-              <li key={channel.id}>
-                <ChannelCard channel={channel} layout="direct" />
-              </li>
-            ))}
-          </ul>
-          <ul aria-label="Redes sociales" className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {pick(channels, socialIds).map((channel) => (
-              <li key={channel.id}>
-                <ChannelCard channel={channel} layout="social" />
-              </li>
-            ))}
-          </ul>
-        </div>
-        </div>
-      </section>
-
-      <section id="ubicacion" aria-labelledby="ubicacion-titulo" className="ubicacion-section section-snap">
-        <VideoFondo
-          src={inicio.videoUbicacion.src}
-          poster={fotoUrl(inicio.videoUbicacion.poster, 1280)}
-          className="ubicacion-video"
-          diferido
-        />
-        <div data-scroll-focus className="ubicacion-frame">
-          <div className="ubicacion-layout">
-            <div className="ubicacion-col">
-              <h2 id="ubicacion-titulo" className="ubicacion-title font-display">
-                Ubicación
-              </h2>
-              <PlaceMap />
-            </div>
-            <div className="ubicacion-col">
-              <h2 id="puntuacion-titulo" className="ubicacion-title font-display">
-                Puntuación
-              </h2>
-              <GoogleReviews />
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+    <>
+      <ul data-revelar="grupo" aria-label="Canales directos" className="grid grid-cols-1 gap-4 text-left md:grid-cols-2 lg:grid-cols-4">
+        {pick(channels, directIds).map((channel) => (
+          <li key={channel.id}>
+            <ChannelCard channel={channel} layout="direct" />
+          </li>
+        ))}
+      </ul>
+      <ul data-revelar="grupo" aria-label="Redes sociales" className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {pick(channels, socialIds).map((channel) => (
+          <li key={channel.id}>
+            <ChannelCard channel={channel} layout="social" />
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }

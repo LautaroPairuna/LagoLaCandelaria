@@ -11,6 +11,7 @@ import { pesos, RECARGO_INCLUIDO, type TipoDeDia } from "@/lib/predio/tarifas"
 import type { FormaDePagoWeb } from "@/lib/reserva-visita"
 import { cn } from "cn"
 import { usePrecios } from "@/components/contenido-del-sitio"
+import { enlaceDeReserva } from "@/lib/propuestas"
 
 const dias: { id: TipoDeDia; nombre: string; detalle: string; foto: string }[] = [
   { id: "finde", nombre: "Finde o feriado", detalle: "Sábados, domingos y feriados", foto: "/covers/playa.jpg" },
@@ -126,7 +127,7 @@ export function Cotizador() {
                 <p className="font-display text-4xl leading-none tracking-tight">{pesos(totalSegunForma(cotizacion, forma))}</p>
                 <p className="mt-1 max-w-sm text-xs leading-relaxed text-text-muted">Incluye las actividades. El restaurante se abona aparte.</p>
               </div>
-              <Link href="/?propuesta=familia#como-reservar" className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-orange px-6 font-bold text-sobre-naranja hover:bg-orange-hover">
+              <Link href={enlaceDeReserva("familia")} className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-orange px-6 font-bold text-sobre-naranja hover:bg-orange-hover">
               Reservar
               </Link>
             </div>

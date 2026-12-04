@@ -23,7 +23,7 @@ const sinDietas: Dietas = { celiacos: 0, vegetarianos: 0, veganos: 0 }
 const duracion = (noches: number) => (noches === 0 ? "de un día" : `de ${noches + 1} días y ${noches} ${noches === 1 ? "noche" : "noches"}`)
 
 /// `noches` es la duración de la propuesta elegida: se elige el ingreso y el egreso sale solo.
-export function FormularioGrupo({ tipo, modalidad, noches }: { tipo: TipoDeGrupo; modalidad?: string; noches: number }) {
+export function FormularioGrupo({ tipo, modalidad, propuestaId, noches }: { tipo: TipoDeGrupo; modalidad?: string; propuestaId?: string; noches: number }) {
   const router = useRouter()
   const esAventura = tipo === "ACTIVIDAD_AVENTURA"
   const [datos, setDatos] = useState({
@@ -57,6 +57,7 @@ export function FormularioGrupo({ tipo, modalidad, noches }: { tipo: TipoDeGrupo
         enviarPedidoDeGrupo({
           tipo,
           modalidad: datos.modalidad,
+          propuestaId,
           institucion: datos.institucion,
           direccion: datos.direccion,
           responsable: { nombre: datos.nombre, apellido: datos.apellido, cargo: datos.cargo, telefono: datos.telefono, email: datos.email },

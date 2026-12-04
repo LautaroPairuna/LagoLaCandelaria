@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useTransition } from "react"
 import { guardarContenido, restaurarContenido } from "@/app/panel/sitio/acciones"
 import { Foto } from "@/components/foto"
 import { avisarError, conAviso, llamar } from "@/lib/avisos"
-import { videosDelSitio, type Campo, type CampoDeFoto, type CampoDeLista, type CampoDeTexto, type CampoDeGrupo, type CampoDeVideo, type FotoConTexto, type VideoDeFondo } from "@/lib/contenido/campos"
+import { videosDelSitio, type Campo, type CampoDeFoto, type CampoDeLista, type CampoDeTexto, type CampoDeGrupo, type CampoDeInterruptor, type CampoDeVideo, type FotoConTexto, type VideoDeFondo } from "@/lib/contenido/campos"
 import type { Fallo } from "@/lib/errores"
 import { esFotoValida, fotoUrl } from "@/lib/fotos"
 import { cn } from "cn"
@@ -38,7 +38,7 @@ function vacio(campos: Campo[]): Valor {
   return Object.fromEntries(
     campos.map((campo) => [
       campo.clave,
-      campo.tipo === "texto" ? "" : campo.tipo === "foto" ? { src: "", alt: "" } : campo.tipo === "video" ? { src: "", poster: "" } : campo.tipo === "grupo" ? vacio(campo.campos) : Array.from({ length: campo.min }, () => vacio(campo.campos)),
+      campo.tipo === "texto" ? "" : campo.tipo === "foto" ? { src: "", alt: "" } : campo.tipo === "video" ? { src: "", poster: "" } : campo.tipo === "interruptor" ? campo.porDefecto : campo.tipo === "grupo" ? vacio(campo.campos) : Array.from({ length: campo.min }, () => vacio(campo.campos)),
     ]),
   )
 }
@@ -113,7 +113,7 @@ export function EditorDeSeccion({
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-panel-line bg-white/95 px-4 py-3 backdrop-blur lg:left-60 md:px-8">
         <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={pendiente || !cambiado} className="h-11 rounded-full bg-panel-ink px-6 font-semibold text-white hover:bg-panel-tostado disabled:opacity-50">
+          <button type="submit" disabled={pendiente || !cambiado} className="h-11 rounded-full bg-panel-verde px-6 font-semibold text-white hover:bg-panel-tostado disabled:opacity-50">
             {pendiente ? "Guardando…" : "Guardar cambios"}
           </button>
           {cambiado ? (
@@ -144,6 +144,7 @@ function Campos({ campos, valor, ruta, contexto }: { campos: Campo[]; valor: Val
     if (campo.tipo === "foto") return <CampoFoto key={campo.clave} campo={campo} valor={valor[campo.clave] as FotoConTexto} ruta={rutaDelCampo} contexto={contexto} />
     if (campo.tipo === "grupo") return <CampoGrupo key={campo.clave} campo={campo} valor={(valor[campo.clave] as Valor) ?? {}} ruta={rutaDelCampo} contexto={contexto} />
     if (campo.tipo === "video") return <CampoVideo key={campo.clave} campo={campo} valor={valor[campo.clave] as VideoDeFondo} ruta={rutaDelCampo} contexto={contexto} />
+    if (campo.tipo === "interruptor") return <CampoInterruptor key={campo.clave} campo={campo} valor={valor[campo.clave] !== false} ruta={rutaDelCampo} contexto={contexto} />
     return <CampoLista key={campo.clave} campo={campo} valor={(valor[campo.clave] as Valor[]) ?? []} ruta={rutaDelCampo} contexto={contexto} />
   })
 }
@@ -155,6 +156,26 @@ function ErrorDeCampo({ ruta, contexto }: { ruta: Ruta; contexto: Contexto }) {
       {mensaje}
     </span>
   ) : null
+}
+
+function CampoInterruptor({ campo, valor, ruta, contexto }: { campo: CampoDeInterruptor; valor: boolean; ruta: Ruta; contexto: Contexto }) {
+  return (
+    <div className="block text-sm font-semibold text-panel-muted">
+      <span className="block text-panel-ink">{campo.etiqueta}</span>
+      {campo.ayuda ? <span className="block text-xs font-normal">{campo.ayuda}</span> : null}
+      <label
+        htmlFor={id(ruta)}
+        className={cn(
+          "mt-2 flex w-fit cursor-pointer items-center gap-3 rounded-full border px-4 py-2 text-base has-focus-visible:outline-2 has-focus-visible:outline-panel-ink",
+          valor ? "border-[#2f7d4f] bg-[#e8f4e3] text-[#1f5c38]" : "border-panel-line bg-[#f3eee6] text-panel-ink",
+        )}
+      >
+        <input id={id(ruta)} type="checkbox" role="switch" checked={valor} onChange={(evento) => contexto.cambiar(ruta, evento.target.checked)} className="size-5 accent-[#2f7d4f]" />
+        {valor ? campo.textoSi : campo.textoNo}
+      </label>
+      <ErrorDeCampo ruta={ruta} contexto={contexto} />
+    </div>
+  )
 }
 
 function CampoTexto({ campo, valor, ruta, contexto }: { campo: CampoDeTexto; valor: string; ruta: Ruta; contexto: Contexto }) {

@@ -79,17 +79,6 @@ export const reglamentos: Record<TipoDeReglamento, Reglamento> = {
   },
 }
 
-/// El horario de actividades que se manda a quienes reservan finde en familia o bungalow.
-export const horarioDeActividades: { actividad: string; horario: string; nota?: string }[] = [
-  { actividad: "Puente aéreo (para niños)", horario: "De 11 a 13 hs y de 17 a 18 hs", nota: "Obligatorio zapatillas." },
-  { actividad: "Palestra", horario: "De 11 a 13 hs y de 17 a 18 hs", nota: "Obligatorio zapatillas." },
-  { actividad: "Piscina con juegos acuáticos", horario: "De 11 a 18 hs" },
-  { actividad: "Remo", horario: "De 11 a 17 hs", nota: "Diríjanse al muelle para anotarse antes de las 13 hs: se reserva horario y embarcación." },
-  { actividad: "Tirolesa (1 pasada, intransferible)", horario: "De 15 a 16.30 hs", nota: "Hacer fila en el mangrullo." },
-  { actividad: "Puente aéreo (para adultos)", horario: "De 16.30 a 18 hs", nota: "Obligatorio zapatillas." },
-  { actividad: "Duchas", horario: "De 17 a 18.30 hs" },
-]
-
 export const HORARIO_DEL_PREDIO = "De 10 a 19 hs"
 
 export function reglamentoDe(modulo: Modulo): TipoDeReglamento | null {

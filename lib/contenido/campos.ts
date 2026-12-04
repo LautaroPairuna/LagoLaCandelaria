@@ -15,10 +15,14 @@ export type CampoDeTexto = Comun & {
   formato?: "telefono" | "email" | "usuario" | "numero" | "estrellas"
   /// Puede quedar vacío: lo que muestra se saltea.
   opcional?: boolean
+  /// Para un campo sumado después: lo guardado antes sin este dato sigue valiendo y toma este valor.
+  porDefecto?: string
 }
 /// Una foto opcional puede quedar sin elegir (src vacío); lo guardado antes de sumarla sigue valiendo.
 export type CampoDeFoto = Comun & { tipo: "foto"; opcional?: boolean }
 export type CampoDeVideo = Comun & { tipo: "video" }
+/// Un sí o no, con lo que dice cada estado. Lo guardado antes de sumarlo toma porDefecto.
+export type CampoDeInterruptor = Comun & { tipo: "interruptor"; textoSi: string; textoNo: string; porDefecto: boolean }
 /// Varios campos que van juntos en una tarjeta (el plano de una ficha, un reglamento).
 export type CampoDeGrupo = Comun & { tipo: "grupo"; campos: Campo[] }
 export type CampoDeLista = Comun & {
@@ -36,7 +40,7 @@ export type CampoDeLista = Comun & {
   titulo?: string
 }
 
-export type Campo = CampoDeTexto | CampoDeFoto | CampoDeVideo | CampoDeGrupo | CampoDeLista
+export type Campo = CampoDeTexto | CampoDeFoto | CampoDeVideo | CampoDeInterruptor | CampoDeGrupo | CampoDeLista
 
 export type FotoConTexto = { src: string; alt: string }
 export type VideoDeFondo = { src: string; poster: string }
@@ -84,9 +88,10 @@ const esquemaDeVideo = z.object({
 })
 
 function esquemaDeCampo(campo: Campo): z.ZodType {
-  if (campo.tipo === "texto") return esquemaDeTexto(campo)
+  if (campo.tipo === "texto") return campo.porDefecto === undefined ? esquemaDeTexto(campo) : esquemaDeTexto(campo).default(campo.porDefecto)
   if (campo.tipo === "foto") return campo.opcional ? esquemaDeFotoOpcional : esquemaDeFoto
   if (campo.tipo === "video") return esquemaDeVideo
+  if (campo.tipo === "interruptor") return z.boolean(`Elegí si «${campo.etiqueta}» va o no.`).default(campo.porDefecto)
   if (campo.tipo === "grupo") return esquemaDe(campo.campos)
   const item = esquemaDe(campo.campos)
   return z

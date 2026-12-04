@@ -13,7 +13,7 @@ function StarGlyph() {
   )
 }
 
-function Stars({ value, label, className }: { value: number; label: string; className?: string }) {
+export function Stars({ value, label, className }: { value: number; label: string; className?: string }) {
   return (
     <span className={className ? `stars ${className}` : "stars"} role="img" aria-label={label}>
       {Array.from({ length: 5 }, (_, index) => {

@@ -7,7 +7,7 @@ import { useState } from "react"
 import { useContenido } from "@/components/contenido-del-sitio"
 import { Foto } from "@/components/foto"
 import styles from "@/components/student-options.module.css"
-import type { FichaEstudiantil, ItemEstudiantil, SeccionEstudiantil } from "@/lib/propuestas"
+import { enlaceDeReserva, type FichaEstudiantil, type ItemEstudiantil, type SeccionEstudiantil } from "@/lib/propuestas"
 
 const iconoDeSeccion = {
   campamento: { Icono: Carpa, fondo: "bg-green-soft text-green" },
@@ -170,7 +170,7 @@ function Ficha({ ficha, id, onReservar }: { ficha: FichaEstudiantil; id: string;
         </button>
       ) : (
         <Link
-          href={`/?propuesta=estudiantil&opcion=${id}#como-reservar`}
+          href={enlaceDeReserva("estudiantil", id)}
           className="mt-5 inline-flex h-12 items-center rounded-full bg-orange px-6 font-bold text-sobre-naranja hover:bg-orange-hover"
         >
           Reservar esta propuesta

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { esquemaDe, esVideoValido } from "@/lib/contenido/campos"
-import { canalesDe, enlaceWhatsapp, telefonosDe } from "@/lib/contenido/derivados"
+import { canalesDe, enlaceWhatsapp, telefonosDe, whatsappDe } from "@/lib/contenido/derivados"
 import { registro } from "@/lib/contenido/registro"
 import { contenidoPorDefecto, secciones } from "@/lib/contenido/secciones"
 import { esFotoValida, fotoGenerada, fotoUrl } from "@/lib/fotos"
@@ -19,6 +19,7 @@ describe("contenido del sitio", () => {
     const canales = Object.fromEntries(canalesDe(contenidoPorDefecto.contacto).map((canal) => [canal.id, canal.href]))
     expect(canales).toEqual({
       whatsapp: "https://wa.me/5491130091020",
+      whatsappGrupos: "https://wa.me/5491157010670",
       mail: "mailto:lagolacandelaria@gmail.com",
       facebook: "https://www.facebook.com/lagolacandelaria",
       instagram: "https://www.instagram.com/lagolacandelaria/",
@@ -75,5 +76,27 @@ describe("fotos subidas", () => {
     expect(esFotoValida("/subidas/../../etc/passwd")).toBe(false)
     expect(esFotoValida("https://otro.sitio/foto.jpg")).toBe(false)
     expect(esFotoValida("")).toBe(false)
+  })
+
+  it("un contacto guardado antes del segundo WhatsApp sigue valiendo y toma el de fábrica", () => {
+    const guardado: Partial<typeof contenidoPorDefecto.contacto> = { ...contenidoPorDefecto.contacto }
+    delete guardado.whatsappGrupos
+    const leido = esquemaDe(secciones.contacto.campos).parse(guardado)
+    expect(leido.whatsappGrupos).toBe("11 5701-0670")
+  })
+
+  it("un Inicio guardado con los campos de la portada vieja sigue valiendo", () => {
+    const viejo = { ...contenidoPorDefecto.inicio, actividadesTitulo: "x", comoReservarTitulo: "y", comoReservarTexto: "z", videoComoReservar: { src: "/para-quien.mp4", poster: "/posters/para-quien.jpg" } }
+    expect(esquemaDe(secciones.inicio.campos).parse(viejo)).toEqual(contenidoPorDefecto.inicio)
+  })
+
+  it("elige el WhatsApp según el tema: finde y bungalows a uno, colegios y deportes al otro", () => {
+    const contacto = contenidoPorDefecto.contacto
+    expect(whatsappDe(contacto)).toBe("https://wa.me/5491130091020")
+    expect(whatsappDe(contacto, "FINDE_FAMILIA")).toBe("https://wa.me/5491130091020")
+    expect(whatsappDe(contacto, "BUNGALOW", "Hola")).toBe("https://wa.me/5491130091020?text=Hola")
+    for (const modulo of ["CAMPAMENTO", "SALIDA_EDUCATIVA", "VIAJE_EGRESADOS", "ACTIVIDAD_AVENTURA", "NADO"] as const) {
+      expect(whatsappDe(contacto, modulo), modulo).toBe("https://wa.me/5491157010670")
+    }
   })
 })

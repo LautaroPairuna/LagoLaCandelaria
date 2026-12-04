@@ -1,6 +1,6 @@
 import type { Campo, FotoConTexto, VideoDeFondo } from "@/lib/contenido/campos"
 import { googleReviews } from "@/lib/google-reviews"
-import { HORARIO_DEL_PREDIO, horarioDeActividades, reglamentos as reglamentosDeFabrica, type TipoDeReglamento } from "@/lib/reglamentos"
+import { HORARIO_DEL_PREDIO, reglamentos as reglamentosDeFabrica, type TipoDeReglamento } from "@/lib/reglamentos"
 import { googleRating } from "@/lib/site"
 
 /// Las secciones del sitio que se editan desde el panel. Los valores por defecto son los
@@ -8,6 +8,7 @@ import { googleRating } from "@/lib/site"
 
 export type Contacto = {
   whatsapp: string
+  whatsappGrupos: string
   telefonoFijo: string
   email: string
   facebook: string
@@ -18,13 +19,9 @@ export type Contacto = {
 
 export type Inicio = {
   titulo: string
-  actividadesTitulo: string
   subtitulo: string
   videoPortada: VideoDeFondo
-  videoComoReservar: VideoDeFondo
   videoUbicacion: VideoDeFondo
-  comoReservarTitulo: string
-  comoReservarTexto: string
   nosotrosTitulo: string
   nosotrosTexto: string
   fotosDelEquipo: { foto: FotoConTexto }[]
@@ -45,21 +42,36 @@ export type Propuestas = {
 
 type Encabezado = { kicker: string; titulo: string; texto: string }
 export type Paginas = { actividades: Encabezado; estadia: Encabezado; restaurante: Encabezado }
+export type PaginasDelMenu = {
+  propuestas: Encabezado
+  instalaciones: Encabezado
+  elLugar: Encabezado
+  contacto: Encabezado
+  galeria: { nombre: string; foto: FotoConTexto }[]
+}
 
 type ReglamentoEditable = { titulo: string; reglas: { texto: string }[]; parrafos: { texto: string }[] }
 export type Reglamentos = Record<TipoDeReglamento, ReglamentoEditable> & {
   horarioDelPredio: string
-  horarios: { actividad: string; horario: string; nota: string }[]
 }
 
 export type Resenas = { puntaje: string; cantidad: string; resenas: { name: string; rating: string; when: string; text: string }[] }
 
-export type SeccionesFijas = { contacto: Contacto; inicio: Inicio; propuestas: Propuestas; paginas: Paginas; reglamentos: Reglamentos; resenas: Resenas }
+export type SeccionesFijas = {
+  contacto: Contacto
+  inicio: Inicio
+  propuestas: Propuestas
+  paginas: Paginas
+  paginasDelMenu: PaginasDelMenu
+  reglamentos: Reglamentos
+  resenas: Resenas
+}
 export type ClaveFija = keyof SeccionesFijas
 
 export const contenidoPorDefecto: SeccionesFijas = {
   contacto: {
     whatsapp: "11 3009-1020",
+    whatsappGrupos: "11 5701-0670",
     telefonoFijo: "4851-1060",
     email: "lagolacandelaria@gmail.com",
     facebook: "lagolacandelaria",
@@ -69,13 +81,9 @@ export const contenidoPorDefecto: SeccionesFijas = {
   },
   inicio: {
     titulo: "Aventura y descanso entre amigos y familia",
-    actividadesTitulo: "Una entrada, todas las actividades",
     subtitulo: "Estamos en Tristán Suárez, a tan solo 30 minutos de Capital Federal",
     videoPortada: { src: "/hero.mp4", poster: "/posters/hero.jpg" },
-    videoComoReservar: { src: "/para-quien.mp4", poster: "/posters/para-quien.jpg" },
     videoUbicacion: { src: "/ubicacion.mp4?v=5", poster: "/posters/ubicacion.jpg" },
-    comoReservarTitulo: "¿Cómo reservar?",
-    comoReservarTexto: "Elegí la propuesta, completá los datos y al confirmar te queda el ticket con el QR del ingreso.",
     nosotrosTitulo: "Nuestro equipo",
     nosotrosTexto:
       "Lago La Candelaria es un espacio recreativo para compartir y disfrutar de actividades de aventura y descanso con amigos, familia y grupos estudiantiles.",
@@ -146,6 +154,43 @@ export const contenidoPorDefecto: SeccionesFijas = {
         "Se puede comer en el predio o traer la comida y la bebida. Las dos cosas conviven. El sector —restaurante, parrilla, gazebo o bar de playa— se define cuando reservan.",
     },
   },
+  paginasDelMenu: {
+    propuestas: {
+      kicker: "Propuestas",
+      titulo: "Propuestas",
+      texto: "Elegí cómo querés vivir el Lago y reservá tu lugar: los fines de semana y feriados los cupos se llenan rápido.",
+    },
+    instalaciones: {
+      kicker: "Instalaciones",
+      titulo: "Instalaciones",
+      texto:
+        "27 hectáreas pensadas para pasar el día sin apuro: una parrilla a la sombra, un gazebo o una palapa frente a la pileta, los pies en la arena, una noche en los bungalows y una buena comida en el restaurante.",
+    },
+    elLugar: {
+      kicker: "El lugar",
+      titulo: "El lugar",
+      texto: "El lago, la arboleda y el cielo abierto: así se ve el predio cuando lo recorrés.",
+    },
+    contacto: {
+      kicker: "Contacto",
+      titulo: "Contacto y cómo llegar",
+      texto: "Estamos en Blas Parera 6100, Tristán Suárez, a 30 minutos de Capital. Escribinos o llamanos y te ayudamos a armar tu visita.",
+    },
+    galeria: [
+      { nombre: "El predio y el lago", foto: { src: "/covers/canchas.jpg", alt: "Vista del predio con el lago, las canchas y un arcoíris." } },
+      { nombre: "La pileta y la playa", foto: { src: "/covers/playa.jpg", alt: "La pileta con juegos inflables y la playa con sombrillas." } },
+      { nombre: "Kayak en el lago", foto: { src: "/covers/lago.jpg", alt: "Tres chicos remando en un kayak verde." } },
+      { nombre: "Nado en aguas abiertas", foto: { src: "/activities/nado-grupo.jpg", alt: "Nadadores con boyas naranjas en el lago." } },
+      { nombre: "El parque aéreo", foto: { src: "/covers/parque-aereo.jpg", alt: "Chicos en los puentes del parque aéreo, entre los pinos." } },
+      { nombre: "La tirolesa", foto: { src: "/activities/tirolesa-vuelo.jpg", alt: "Una persona cruzando en la tirolesa." } },
+      { nombre: "Kayaks en el agua", foto: { src: "/activities/kayak-grupo.jpg", alt: "Grupo remando en kayaks rojo y verde." } },
+      { nombre: "El muelle", foto: { src: "/activities/kayak-muelle.jpg", alt: "Profes preparando a dos chicos junto al muelle." } },
+      { nombre: "Las parrillas", foto: { src: "/covers/parrillas.jpg", alt: "Parrillas amarillas frente al lago." } },
+      { nombre: "Los bungalows", foto: { src: "/covers/bungalows.jpg", alt: "Habitación de un bungalow con vista al parque." } },
+      { nombre: "Grupos en la arboleda", foto: { src: "/covers/grupos-estudiantiles.jpg", alt: "Un grupo de alumnos sentados en el césped bajo los árboles." } },
+      { nombre: "Campamento", foto: { src: "/covers/campamento.jpg", alt: "Carpas armadas en el césped del predio." } },
+    ],
+  },
   reglamentos: {
     ...(Object.fromEntries(
       Object.entries(reglamentosDeFabrica).map(([tipo, reglamento]) => [
@@ -154,7 +199,6 @@ export const contenidoPorDefecto: SeccionesFijas = {
       ]),
     ) as Record<TipoDeReglamento, ReglamentoEditable>),
     horarioDelPredio: HORARIO_DEL_PREDIO,
-    horarios: horarioDeActividades.map(({ actividad, horario, nota }) => ({ actividad, horario, nota: nota ?? "" })),
   },
   resenas: {
     puntaje: String(googleRating.score),
@@ -198,9 +242,18 @@ const reglamento = (clave: TipoDeReglamento): Campo => ({
 export const secciones: Record<ClaveFija, { nombre: string; descripcion: string; campos: Campo[] }> = {
   contacto: {
     nombre: "Contacto y redes",
-    descripcion: "Los teléfonos, el correo y las redes que aparecen en «Más información», en el ticket de cada reserva y en los botones de WhatsApp.",
+    descripcion: "Los teléfonos, el correo y las redes que aparecen en Contacto, en el ticket de cada reserva y en los botones de WhatsApp.",
     campos: [
-      { tipo: "texto", clave: "whatsapp", etiqueta: "WhatsApp", ayuda: "Con característica, como se muestra: 11 3009-1020.", max: 20, formato: "telefono" },
+      { tipo: "texto", clave: "whatsapp", etiqueta: "WhatsApp de finde y bungalows", ayuda: "Con característica, como se muestra: 11 3009-1020. También recibe las consultas generales.", max: 20, formato: "telefono" },
+      {
+        tipo: "texto",
+        clave: "whatsappGrupos",
+        etiqueta: "WhatsApp de colegios, campamentos y deportes",
+        ayuda: "Recibe las consultas de propuestas estudiantiles, egresados y deportes en la naturaleza.",
+        max: 20,
+        formato: "telefono",
+        porDefecto: "11 5701-0670",
+      },
       { tipo: "texto", clave: "telefonoFijo", etiqueta: "Teléfono fijo", ayuda: "Si es de la zona (11) alcanza con los 8 números.", max: 20, formato: "telefono" },
       { tipo: "texto", clave: "email", etiqueta: "Correo", max: 80, formato: "email" },
       { tipo: "texto", clave: "facebook", etiqueta: "Facebook", ayuda: "Solo el usuario: lo que va después de facebook.com/.", max: 60, formato: "usuario" },
@@ -211,16 +264,12 @@ export const secciones: Record<ClaveFija, { nombre: string; descripcion: string;
   },
   inicio: {
     nombre: "Inicio",
-    descripcion: "Los textos y videos de la portada, la sección «Nosotros» con las fotos del equipo y el pie de todas las páginas.",
+    descripcion: "Los textos y el video de la portada, la página Nosotros con las fotos del equipo y el pie de todas las páginas.",
     campos: [
       { tipo: "texto", clave: "titulo", etiqueta: "Título de la portada", max: 80 },
       { tipo: "texto", clave: "subtitulo", etiqueta: "Bajada de la portada", max: 120 },
       { tipo: "video", clave: "videoPortada", etiqueta: "Video de la portada", ayuda: "Se ve detrás del título, sin sonido y en bucle." },
-      { tipo: "texto", clave: "actividadesTitulo", etiqueta: "Título de las actividades", ayuda: "Encabeza las tarjetas de actividades; las tarjetas salen de cada ficha.", max: 80 },
-      { tipo: "video", clave: "videoComoReservar", etiqueta: "Video de «Cómo reservar»" },
-      { tipo: "video", clave: "videoUbicacion", etiqueta: "Video de «Ubicación»" },
-      { tipo: "texto", clave: "comoReservarTitulo", etiqueta: "Título de «Cómo reservar»", max: 60 },
-      { tipo: "texto", clave: "comoReservarTexto", etiqueta: "Texto de «Cómo reservar»", max: 220, multilinea: true },
+      { tipo: "video", clave: "videoUbicacion", etiqueta: "Video de fondo de «Puntuación» y «Cómo llegar»", ayuda: "Se ve detrás de las reseñas en Nosotros y del mapa en Contacto." },
       { tipo: "texto", clave: "nosotrosTitulo", etiqueta: "Título de «Nosotros»", max: 60 },
       { tipo: "texto", clave: "nosotrosTexto", etiqueta: "Texto de «Nosotros»", max: 320, multilinea: true },
       { tipo: "lista", clave: "fotosDelEquipo", etiqueta: "Fotos del equipo", ayuda: "Van pasando solas, en este orden.", item: "Foto", min: 1, max: 8, campos: [foto] },
@@ -256,6 +305,27 @@ export const secciones: Record<ClaveFija, { nombre: string; descripcion: string;
     descripcion: "El título grande y el texto de entrada de Actividades, Estadía y Restaurante.",
     campos: [encabezado("actividades", "Actividades"), encabezado("estadia", "Estadía"), encabezado("restaurante", "Restaurante")],
   },
+  paginasDelMenu: {
+    nombre: "Páginas del menú",
+    descripcion: "El título y el texto de entrada de Propuestas, Instalaciones, El lugar y Contacto, y las fotos de El lugar.",
+    campos: [
+      encabezado("propuestas", "Propuestas"),
+      encabezado("instalaciones", "Instalaciones"),
+      encabezado("elLugar", "El lugar"),
+      encabezado("contacto", "Contacto"),
+      {
+        tipo: "lista",
+        clave: "galeria",
+        etiqueta: "Fotos de El lugar",
+        ayuda: "Se ven en mosaico, en este orden. Al tocar una se abre en grande.",
+        item: "Foto",
+        min: 1,
+        max: 30,
+        titulo: "nombre",
+        campos: [texto("nombre", "Nombre", 60), foto],
+      },
+    ],
+  },
   reglamentos: {
     nombre: "Reglamentos y horarios",
     descripcion: "Lo que se ve en cada ticket y en /reglamento, y lo que quien reserva le reenvía al grupo por WhatsApp.",
@@ -263,18 +333,7 @@ export const secciones: Record<ClaveFija, { nombre: string; descripcion: string;
       reglamento("finde"),
       reglamento("bungalow"),
       reglamento("nado"),
-      texto("horarioDelPredio", "Horario del predio", 40, { ayuda: "Como se lee: «De 10 a 19 hs». También va en el mensaje para el grupo." }),
-      {
-        tipo: "lista",
-        clave: "horarios",
-        etiqueta: "Horario de actividades",
-        ayuda: "Se manda a quienes reservan finde en familia o bungalow.",
-        item: "Actividad",
-        min: 1,
-        max: 20,
-        titulo: "actividad",
-        campos: [texto("actividad", "Actividad", 60), texto("horario", "Horario", 60), texto("nota", "Nota", 160, { opcional: true })],
-      },
+      texto("horarioDelPredio", "Horario del predio", 40, { ayuda: "Como se lee: «De 10 a 19 hs». También va en el mensaje para el grupo. Los horarios de cada actividad se cambian en Programación de actividades." }),
     ],
   },
   resenas: {

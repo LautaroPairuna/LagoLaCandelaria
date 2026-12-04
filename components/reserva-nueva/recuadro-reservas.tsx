@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowLeft, ArrowRight } from "lucide-react"
+import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react"
 import { useSearchParams } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 
@@ -20,8 +20,8 @@ type Camino = "familia" | "bungalows" | "estudiantil" | "aventura"
 const caminos: Camino[] = ["familia", "estudiantil", "aventura", "bungalows"]
 const opcionesDeAventura = ["nado", "profes"] as const
 
-/// El recuadro con la propuesta del enlace (/?propuesta=bungalows#como-reservar). Lee la URL
-/// en el navegador para que la portada siga siendo estática.
+/// El recuadro con la propuesta del enlace (/propuestas?propuesta=bungalows). Lee la URL
+/// en el navegador para que la página siga siendo estática.
 export function RecuadroReservasDelEnlace() {
   const params = useSearchParams()
   return <RecuadroReservas propuestaInicial={params.get("propuesta") ?? undefined} opcionInicial={params.get("opcion") ?? undefined} />
@@ -105,7 +105,7 @@ export function RecuadroReservas({ propuestaInicial, opcionInicial }: { propuest
         {camino === null ? <Caminos onElegir={elegir} /> : null}
         {camino === "familia" ? <FlujoVisita tipo="finde" carta={carta} /> : null}
         {camino === "bungalows" ? <FlujoVisita tipo="bungalow" /> : null}
-        {camino === "estudiantil" && estudiantil ? <FormularioGrupo tipo="CAMPAMENTO" modalidad={estudiantil.titulo} noches={estudiantil.noches} /> : null}
+        {camino === "estudiantil" && estudiantil ? <FormularioGrupo tipo="CAMPAMENTO" modalidad={estudiantil.titulo} propuestaId={estudiantil.id} noches={estudiantil.noches} /> : null}
         {camino === "estudiantil" && !estudiantil ? <ListaEstudiantil onReservar={elegirEstudiantil} /> : null}
         {camino === "aventura" && aventura === null ? <OpcionesAventura onElegir={elegirAventura} /> : null}
         {camino === "aventura" && aventura === "nado" ? <FlujoVisita tipo="nado" /> : null}
@@ -115,31 +115,48 @@ export function RecuadroReservas({ propuestaInicial, opcionInicial }: { propuest
   )
 }
 
+const datoCorto: Record<Exclude<Camino, "estudiantil">, string> = {
+  familia: "Actividades incluidas",
+  aventura: "Nado y deportes",
+  bungalows: "4 bungalows para 4",
+}
+
 function Caminos({ onElegir }: { onElegir: (id: Camino) => void }) {
-  const { propuestas } = useContenido()
+  const { propuestas, estudiantiles } = useContenido()
+  const cantidadEstudiantil = estudiantiles.reduce((total, seccion) => total + seccion.propuestas.length, 0)
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
-      {propuestas.caminos.map((item, indice) => (
-        <li key={caminos[indice]}>
-          <button
-            type="button"
-            onClick={() => onElegir(caminos[indice])}
-            className="group flex h-full w-full flex-col overflow-hidden rounded-[1.4rem] border border-ink/10 bg-white text-left shadow-[0_12px_32px_rgba(58,53,48,0.06)] transition hover:-translate-y-0.5 hover:border-orange"
-          >
-            <span className="relative block aspect-[16/7] overflow-hidden">
-              <Foto src={item.foto.src} alt={item.foto.alt} sizes="(min-width: 640px) 34vw, 100vw" className="size-full object-cover transition duration-500 group-hover:scale-[1.03]" />
-            </span>
-            <span className="flex flex-1 flex-col p-5">
-              <span className="font-display text-3xl tracking-tight italic">{item.titulo}</span>
-              <span className="mt-2 flex-1 leading-relaxed text-ink/75">{item.detalle}</span>
-              <span className="mt-4 inline-flex items-center gap-2 font-semibold text-orange-ink">
-                Empezar
-                <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+    <ul data-revelar="grupo" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {propuestas.caminos.map((item, indice) => {
+        const id = caminos[indice]
+        return (
+          <li key={id}>
+            <button
+              type="button"
+              onClick={() => onElegir(id)}
+              className="tarjeta-foto group relative flex aspect-[3/4] w-full flex-col justify-end overflow-hidden rounded-[1.4rem] bg-ink text-left text-cream shadow-[0_16px_40px_rgba(58,53,48,0.16)] ring-1 ring-black/5 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-orange"
+            >
+              <Foto
+                src={item.foto.src}
+                alt={item.foto.alt}
+                sizes="(min-width: 1024px) 260px, (min-width: 640px) 50vw, 100vw"
+                className="tarjeta-foto__imagen absolute inset-0 size-full object-cover"
+              />
+              <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+              <span aria-hidden className="tarjeta-foto__velo absolute inset-0 bg-gradient-to-t from-black/45 to-transparent opacity-0" />
+              <span className="relative block p-5">
+                <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-bold tracking-wide ring-1 ring-white/30 backdrop-blur-sm">
+                  {id === "estudiantil" ? `${cantidadEstudiantil} propuestas` : datoCorto[id]}
+                </span>
+                <span className="font-display mt-2.5 block text-[1.65rem] leading-[1.05] tracking-tight">{item.titulo}</span>
+                <span className="mt-4 flex w-fit items-center gap-2 rounded-full bg-orange px-5 py-2.5 font-extrabold text-sobre-naranja shadow-[0_8px_20px_rgba(0,0,0,0.25)] transition group-hover:bg-orange-hover">
+                  <CalendarDays className="size-[1.15em]" aria-hidden />
+                  Reservar
+                </span>
               </span>
-            </span>
-          </button>
-        </li>
-      ))}
+            </button>
+          </li>
+        )
+      })}
     </ul>
   )
 }

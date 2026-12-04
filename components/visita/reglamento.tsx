@@ -1,9 +1,10 @@
-import { contenidoDelSitio } from "@/lib/contenido/leer"
+import { HorariosDeActividades } from "@/components/visita/horarios-de-actividades"
+import { contenidoDelSitio, programacionDelSitio } from "@/lib/contenido/leer"
 import { reglamentos as deFabrica, type TipoDeReglamento } from "@/lib/reglamentos"
 
 /// El reglamento de un tipo de reserva y, si corresponde, el horario de actividades.
 export async function ReglamentoVista({ tipo, titulo = true }: { tipo: TipoDeReglamento; titulo?: boolean }) {
-  const { reglamentos } = await contenidoDelSitio()
+  const [{ reglamentos }, programacion] = await Promise.all([contenidoDelSitio(), programacionDelSitio()])
   const reglamento = {
     titulo: reglamentos[tipo].titulo,
     reglas: reglamentos[tipo].reglas.map((item) => item.texto),
@@ -34,21 +35,9 @@ export async function ReglamentoVista({ tipo, titulo = true }: { tipo: TipoDeReg
       {reglamento.conHorarios ? (
         <div>
           <h2 className="font-display text-3xl tracking-tight">Horario de actividades</h2>
-          <dl className="mt-3 divide-y divide-ink/10 rounded-2xl border border-ink/10 bg-white">
-            {reglamentos.horarios.map((fila) => (
-              <div key={fila.actividad} className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_14rem] sm:gap-4">
-                <dt>
-                  <span className="font-semibold">{fila.actividad}</span>
-                  {fila.nota ? <span className="block text-sm text-ink/65">{fila.nota}</span> : null}
-                </dt>
-                <dd className="font-semibold tabular-nums sm:text-right">{fila.horario}</dd>
-              </div>
-            ))}
-            <div className="grid gap-1 bg-green-soft px-4 py-3 sm:grid-cols-[minmax(0,1fr)_14rem] sm:gap-4">
-              <dt className="font-semibold">Horario del predio</dt>
-              <dd className="font-semibold tabular-nums sm:text-right">{reglamentos.horarioDelPredio}</dd>
-            </div>
-          </dl>
+          <div className="mt-3">
+            <HorariosDeActividades programacion={programacion} horarioDelPredio={reglamentos.horarioDelPredio} />
+          </div>
         </div>
       ) : null}
     </div>

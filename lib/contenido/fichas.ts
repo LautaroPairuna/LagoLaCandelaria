@@ -1,5 +1,6 @@
 import { categories, stays, type Category } from "@/lib/categories"
 import type { Campo, FotoConTexto } from "@/lib/contenido/campos"
+import { esFotoDeMuestra } from "@/lib/fotos"
 
 /// Las fichas de actividades (/categorias) y de estadías (/estadia) que se editan desde el
 /// panel: lo que muestran las páginas (título, resumen, foto y cada actividad con su
@@ -88,32 +89,14 @@ export function aplicarFicha(ficha: Category, editada: FichaEditable | undefined
 export const fichasDeActividades = categories
 export const fichasDeEstadias = stays
 
-const tarjetasDelInicio: { slug: string; side: "left" | "right"; stay?: boolean; title?: string }[] = [
-  { slug: "lago", side: "left" },
-  { slug: "parque-aereo", side: "right" },
-  { slug: "canchas", side: "left" },
-  { slug: "playa", side: "right" },
-  { slug: "parrillas", side: "left" },
-  { slug: "bar", side: "right" },
-  { slug: "bungalows", side: "left", stay: true },
-  { slug: "campamento", side: "right", stay: true, title: "Propuestas estudiantiles" },
-]
-
-/// Las tarjetas de actividades del inicio, con el título, la foto y las etiquetas de cada ficha.
-export function tarjetasDeActividades(actividades: Category[], estadias: Category[]) {
-  return tarjetasDelInicio.flatMap(({ slug, side, stay, title }) => {
-    const item = (stay ? estadias : actividades).find((ficha) => ficha.slug === slug)
-    if (!item) return []
-    return [
-      {
-        title: title ?? item.title,
-        chips: item.subactivities.map((sub) => sub.chip),
-        image: item.banner.src,
-        href: stay ? `/estadia/${slug}` : `/categorias/${slug}`,
-        side,
-        position: slug === "parrillas" ? item.banner.position : undefined,
-        compact: stay,
-      },
-    ]
-  })
+/// Las fotos que van pasando en la tarjeta de una ficha: la portada y la primera de cada
+/// actividad, hasta 4.
+export function fotosDeTarjeta(ficha: Category) {
+  const fotos = [ficha.banner]
+  for (const sub of ficha.subactivities) {
+    const foto = sub.photos.find((item) => !esFotoDeMuestra(item.src) && !fotos.some((elegida) => elegida.src === item.src))
+    if (foto) fotos.push(foto)
+    if (fotos.length === 4) break
+  }
+  return fotos
 }

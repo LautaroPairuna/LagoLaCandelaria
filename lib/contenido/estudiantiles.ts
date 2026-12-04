@@ -7,6 +7,7 @@ import { seccionesEstudiantiles, type ItemEstudiantil, type SeccionEstudiantil }
 type Texto = { texto: string }
 
 export type PropuestaEstudiantilEditable = {
+  activa: boolean
   nombre: string
   titulo: string
   horario: string
@@ -27,6 +28,7 @@ const textos = (lista: string[]) => lista.map((texto) => ({ texto }))
 export function propuestaEstudiantilDe(propuesta: ItemEstudiantil): PropuestaEstudiantilEditable {
   const { ficha } = propuesta
   return {
+    activa: true,
     nombre: propuesta.nombre,
     titulo: propuesta.titulo,
     horario: propuesta.horario,
@@ -54,6 +56,15 @@ const listaDeTextos = (clave: string, etiqueta: string, item: string, min: numbe
 })
 
 export const camposDePropuestaEstudiantil: Campo[] = [
+  {
+    tipo: "interruptor",
+    clave: "activa",
+    etiqueta: "En la web",
+    ayuda: "En pausa no se ve en la web ni se puede pedir. Sirve para sacarla fuera de temporada sin perder lo cargado.",
+    textoSi: "Activa: se ve y se puede pedir",
+    textoNo: "En pausa: no se ve en la web",
+    porDefecto: true,
+  },
   texto("nombre", "Nombre corto", 80, { ayuda: "El que aparece en la lista de propuestas." }),
   texto("titulo", "Título", 120),
   texto("horario", "Horario", 80, { ayuda: "Aparece debajo del nombre, por ejemplo «Termina a las 16.30»." }),
@@ -116,6 +127,17 @@ export function aplicarPropuestaEstudiantil(propuesta: ItemEstudiantil, editada:
   }
 }
 
+/// Las propuestas que se ven en la web: las pausadas desde el panel no aparecen, y un grupo
+/// sin ninguna activa tampoco.
 export function seccionesEstudiantilesCon(editadas: Record<string, PropuestaEstudiantilEditable>): SeccionEstudiantil[] {
-  return seccionesEstudiantiles.map((seccion) => ({ ...seccion, propuestas: seccion.propuestas.map((propuesta) => aplicarPropuestaEstudiantil(propuesta, editadas[propuesta.id])) }))
+  return seccionesEstudiantiles
+    .map((seccion) => ({
+      ...seccion,
+      propuestas: seccion.propuestas.filter((propuesta) => editadas[propuesta.id]?.activa !== false).map((propuesta) => aplicarPropuestaEstudiantil(propuesta, editadas[propuesta.id])),
+    }))
+    .filter((seccion) => seccion.propuestas.length > 0)
+}
+
+export function propuestaEstudiantilReservable(secciones: SeccionEstudiantil[], id: string) {
+  return secciones.flatMap((seccion) => seccion.propuestas).find((propuesta) => propuesta.id === id)
 }

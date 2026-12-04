@@ -64,7 +64,7 @@ export function CategoryDetail({
           style={{ objectPosition: category.banner.position ?? "center" }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/78 via-black/30 to-black/25" />
-        <div className="relative z-10 mx-auto w-full max-w-[1120px] px-5 pt-32 pb-12 md:px-8 md:pb-16">
+        <div className="relative z-10 mx-auto w-full max-w-[1280px] px-5 pt-32 pb-12 md:px-8 md:pb-16">
           <p className="text-sm">
             <Link href={collectionHref} className="text-cream/90 underline-offset-4 hover:underline">
               ← {collectionLabel}
@@ -73,13 +73,13 @@ export function CategoryDetail({
           <p className="mt-6 text-xs font-semibold tracking-[0.2em] text-cream/80 uppercase">
             {category.kicker}
           </p>
-          <h1 className="font-display mt-3 max-w-4xl text-[clamp(3rem,7vw,6rem)] leading-[0.92] tracking-[-0.03em]">
+          <h1 className="font-display mt-3 max-w-4xl text-[clamp(2.2rem,4vw,3.4rem)] leading-[1] tracking-[-0.03em]">
             {category.title}
           </h1>
         </div>
       </header>
 
-      <section className="mx-auto max-w-[1120px] px-5 py-14 md:px-8 md:py-20">
+      <section data-revelar className="mx-auto max-w-[1280px] px-5 py-14 md:px-8 md:py-20">
         <p className="max-w-3xl text-lg leading-relaxed text-ink/85 md:text-xl">{category.intro}</p>
         <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {category.facts.map((fact) => {
@@ -109,7 +109,7 @@ export function CategoryDetail({
         </nav>
       </section>
 
-      <section aria-labelledby="detalle" className="mx-auto max-w-[1120px] px-5 pb-6 md:px-8">
+      <section data-revelar aria-labelledby="detalle" className="mx-auto max-w-[1280px] px-5 pb-6 md:px-8">
         <h2 id="detalle" className="font-display text-4xl tracking-tight md:text-5xl">
           Cómo se hace
         </h2>
@@ -120,8 +120,8 @@ export function CategoryDetail({
         </div>
       </section>
 
-      <section className="border-t border-ink/10 bg-cream">
-        <div className="mx-auto grid max-w-[1120px] gap-12 px-5 py-16 md:grid-cols-2 md:px-8 md:py-20">
+      <section data-revelar className="border-t border-ink/10 bg-cream">
+        <div className="mx-auto grid max-w-[1280px] gap-12 px-5 py-16 md:grid-cols-2 md:px-8 md:py-20">
           <div>
             <p className="kicker">Infraestructura</p>
             <h2 className="font-display mt-3 text-4xl tracking-tight">Con qué se brinda</h2>
@@ -152,9 +152,9 @@ export function CategoryDetail({
       {category.grounds ? <GroundsPlan grounds={category.grounds} /> : null}
 
       {canReserve && category.reserve ? (
-        <section className="texture-contour text-cream">
-          <div className="mx-auto flex max-w-[1120px] flex-col items-start gap-6 px-5 py-16 md:px-8 md:py-24">
-            <h2 className="font-display max-w-3xl text-4xl leading-[1.02] tracking-tight md:text-6xl">
+        <section data-revelar className="texture-contour text-cream">
+          <div className="mx-auto flex max-w-[1280px] flex-col items-start gap-6 px-5 py-16 md:px-8 md:py-24">
+            <h2 className="font-display max-w-3xl text-3xl leading-[1.05] tracking-tight md:text-4xl">
               Cuando esta sea la opción, sigue la reserva.
             </h2>
             <p className="max-w-xl text-lg leading-relaxed text-cream/85">
@@ -205,7 +205,7 @@ function InformativeDetail({
           style={{ objectPosition: category.banner.position ?? "center" }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/28 to-black/15" />
-        <div className="relative z-10 mx-auto w-full max-w-[1120px] px-5 pt-28 pb-12 md:px-8 md:pb-16">
+        <div className="relative z-10 mx-auto w-full max-w-[1280px] px-5 pt-28 pb-12 md:px-8 md:pb-16">
           <p className="text-sm">
             <Link href={collectionHref} className="text-cream/90 underline-offset-4 hover:underline">
               ← {collectionLabel}
@@ -214,7 +214,7 @@ function InformativeDetail({
           <p className="mt-6 text-xs font-semibold tracking-[0.2em] text-cream/80 uppercase">
             {category.kicker}
           </p>
-          <h1 className="font-display mt-3 max-w-4xl text-[clamp(3rem,6.4vw,5.4rem)] leading-[0.92] tracking-[-0.03em]">
+          <h1 className="font-display mt-3 max-w-4xl text-[clamp(2.2rem,4vw,3.4rem)] leading-[1] tracking-[-0.03em]">
             {category.title}
           </h1>
           <p className="mt-4 max-w-2xl text-lg leading-snug text-cream/90">{category.summary}</p>
@@ -224,7 +224,7 @@ function InformativeDetail({
       <div className="offer-world">
         <OfferLines tiles={8} />
         <div className="relative z-10">
-          <section aria-label="Actividades en detalle">
+          <section data-revelar aria-label="Actividades en detalle">
             <div>
               {category.subactivities.map((item, index) => (
                 <ActivityGalleryCard
@@ -289,7 +289,7 @@ function ActivityGalleryCard({
   const fastener = fasteners[index % fasteners.length] ?? styles.pin
 
   return (
-    <section
+    <section data-revelar
       id={item.slug}
       data-photo-count={visiblePhotos.length}
       className={`${styles.scene} ${theme} scroll-mt-24`}
@@ -320,7 +320,7 @@ function ActivityGalleryCard({
         <p className="text-[0.68rem] font-semibold tracking-[0.16em] text-lake-ink uppercase">
           0{index + 1} — {categoryTitle}
         </p>
-        <h2 className="font-display mt-2 text-4xl leading-[0.94] tracking-tight md:text-6xl">
+        <h2 className="font-display mt-2 text-3xl leading-[1.05] tracking-tight md:text-4xl">
           {item.name}
         </h2>
         <p className="mt-3 text-base leading-snug text-ink/75 md:text-lg">{briefText(item.how)}</p>
@@ -339,7 +339,7 @@ function SubactivityBlock({
   categoryTitle: string
 }) {
   return (
-    <section
+    <section data-revelar
       id={item.slug}
       className="scroll-mt-24 grid items-center gap-6 border-t border-ink/15 py-10 md:grid-cols-2 md:gap-10 md:py-14"
     >
@@ -378,7 +378,7 @@ function OthersList({
   compact?: boolean
 }) {
   return (
-    <section className={`mx-auto max-w-[1120px] px-5 md:px-8 ${compact ? "py-8" : "py-14"}`}>
+    <section data-revelar className={`mx-auto max-w-[1280px] px-5 md:px-8 ${compact ? "py-8" : "py-14"}`}>
       <p className="kicker">{othersLabel}</p>
       <ul className="mt-3 border-t border-ink/15">
         {others.map((item) => (

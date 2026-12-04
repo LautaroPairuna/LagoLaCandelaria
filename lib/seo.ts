@@ -65,6 +65,31 @@ export const seoDelInicio: Texto = {
 }
 
 export const seoDePaginas = {
+  propuestas: {
+    titulo: "Propuestas y reservas",
+    descripcion:
+      "Finde en familia, propuestas estudiantiles, deportes en la naturaleza y bungalows en Tristán Suárez. Elegí la tuya y reservá: te queda un ticket con QR.",
+  },
+  instalaciones: {
+    titulo: "Parrillas, playa, bungalows y restaurante",
+    descripcion:
+      "Parrillas y quinchos, gazebos y palapas, playa artificial, bungalows y restaurante en 27 hectáreas de Tristán Suárez, a 30 minutos de Capital Federal.",
+  },
+  nosotros: {
+    titulo: "Nosotros: el equipo del Lago",
+    descripcion:
+      "Conocé al equipo de Lago La Candelaria, el espacio recreativo de Tristán Suárez para familias, colegios y grupos, y lo que opinan quienes nos visitaron.",
+  },
+  "el-lugar": {
+    titulo: "El lugar: fotos del predio",
+    descripcion:
+      "Fotos del predio de Lago La Candelaria en Tristán Suárez: el lago, la playa, las aves, la arboleda y los atardeceres en 27 hectáreas de naturaleza.",
+  },
+  contacto: {
+    titulo: "Contacto y cómo llegar",
+    descripcion:
+      "Escribinos por WhatsApp, llamanos o mandanos un mail. Estamos en Blas Parera 6100, Tristán Suárez, a 30 minutos de Capital Federal. Mirá el mapa.",
+  },
   actividades: {
     titulo: "Actividades: kayak, tirolesa y canchas",
     descripcion:

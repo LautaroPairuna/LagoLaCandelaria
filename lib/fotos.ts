@@ -39,6 +39,14 @@ function fotoSubida(src: string): FotoGenerada | undefined {
   return { ancho: Number(ancho), alto: Number(alto), anchos, base: `/subidas/${id}`, respaldo: `/subidas/${id}-${anchoDeRespaldo(anchos)}.jpg` }
 }
 
+/// Fotos de banco de imágenes que quedaron en algunas fichas y no son del predio. No se
+/// usan en las tarjetas que van cambiando; hay que reemplazarlas en cada ficha.
+const fotosDeMuestra = new Set(["/lago.jpg", "/parque.jpg", "/playa.jpg", "/bungalow.jpg", "/canchas.jpg", "/parrilla.jpg"])
+
+export function esFotoDeMuestra(src: string) {
+  return fotosDeMuestra.has(src)
+}
+
 export function esFotoValida(src: string) {
   return Boolean(catalogo[src] ?? fotoSubida(src))
 }
