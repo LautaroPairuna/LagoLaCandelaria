@@ -7,6 +7,7 @@ export type DiaOcupado = {
   reservas: number
   pendientes: number
   porLinea: Record<LineaId, number>
+  personasPorLinea: Record<LineaId, number>
 }
 
 type ReservaParaOcupacion = { modulo: Modulo; estado: EstadoReserva; desde: string; hasta: string; personas: number }
@@ -26,11 +27,14 @@ export function ocupacionPorDia(reservas: ReservaParaOcupacion[], inicio: string
     const hasta = reserva.hasta > fin ? fin : reserva.hasta
     if (desde > hasta) continue
     for (const fecha of fechasEntre(desde, hasta)) {
-      const dia = dias.get(fecha) ?? { personas: 0, reservas: 0, pendientes: 0, porLinea: { familia: 0, estudiantil: 0, aventura: 0 } }
+      const dia = dias.get(fecha) ?? { personas: 0, reservas: 0, pendientes: 0, porLinea: { familia: 0, estudiantil: 0, aventura: 0 }, personasPorLinea: { familia: 0, estudiantil: 0, aventura: 0 } }
       dia.personas += reserva.personas
       dia.reservas += 1
       if (reserva.estado === "PENDIENTE") dia.pendientes += 1
-      if (linea) dia.porLinea[linea] += 1
+      if (linea) {
+        dia.porLinea[linea] += 1
+        dia.personasPorLinea[linea] += reserva.personas
+      }
       dias.set(fecha, dia)
     }
   }
@@ -44,4 +48,9 @@ export function porcentaje(personas: number, aforo: number) {
 export function textoDelPorcentaje(personas: number, aforo: number) {
   const valor = porcentaje(personas, aforo)
   return personas > 0 && valor === 0 ? "<1 %" : `${valor} %`
+}
+
+/// El color de un día en el calendario: menos de 50 %, de 50 a 75 % y más de 75 %.
+export function bandaDeOcupacion(valor: number): "baja" | "media" | "alta" {
+  return valor > 75 ? "alta" : valor >= 50 ? "media" : "baja"
 }
