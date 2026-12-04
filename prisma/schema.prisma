@@ -501,3 +501,43 @@ model ContactoWhatsapp {
   @@index([reservaId, creadoEn])
   @@map("contactos_whatsapp")
 }
+
+enum PrioridadTarea {
+  ALTA
+  MEDIA
+  BAJA
+}
+
+enum EstadoTarea {
+  PENDIENTE
+  EN_CURSO
+  HECHO
+}
+
+/// Una tarea de mantenimiento del predio: qué, dónde, quién y en qué está.
+model TareaDeMantenimiento {
+  id            Int            @id @default(autoincrement())
+  tarea         String         @db.VarChar(160)
+  lugar         String         @default("") @db.VarChar(60)
+  prioridad     PrioridadTarea @default(MEDIA)
+  aCargo        String         @default("") @db.VarChar(80)
+  estado        EstadoTarea    @default(PENDIENTE)
+  creadoEn      DateTime       @default(now())
+  actualizadoEn DateTime       @updatedAt
+
+  @@index([estado])
+  @@map("mantenimiento_tareas")
+}
+
+/// Lo que vence y hay que renovar (análisis del agua, matafuegos, seguros, habilitaciones).
+/// Desde 30 días antes aparece el aviso en Hoy.
+model Vencimiento {
+  id            Int      @id @default(autoincrement())
+  nombre        String   @db.VarChar(120)
+  vence         DateTime @db.Date
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  @@index([vence])
+  @@map("vencimientos")
+}
