@@ -24,6 +24,8 @@ describe("humanizar", () => {
     expect(humanizar(new Error("connect ECONNREFUSED 127.0.0.1:3306")).error).toBe(mensajes.sinBase)
     expect(humanizar(errorDePrisma("P2002")).error).toBe(mensajes.repetido)
     expect(humanizar(errorDePrisma("P2025")).error).toBe(mensajes.yaNoEsta)
+    // Dos cambios a la vez que la base no pudo ordenar: se pide probar de nuevo.
+    expect(humanizar(errorDePrisma("P2034")).error).toBe(mensajes.choque)
   })
 
   it("reconoce los errores de Better Auth por el nombre", () => {

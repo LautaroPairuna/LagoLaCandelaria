@@ -13,6 +13,7 @@ export const mensajes = {
   sinPermiso: "Tu sesión venció o no tenés permiso para hacer esto. Volvé a entrar al panel.",
   repetido: "Eso ya estaba cargado. Actualizá la página para ver lo último.",
   yaNoEsta: "Eso ya no está como lo veías: alguien lo cambió hace un momento. Actualizá la página.",
+  choque: "Alguien más estaba cambiando lo mismo en ese momento y no se guardó. Probá de nuevo.",
   datos: "Hay datos para revisar. Te marcamos qué falta.",
   demasiados: "Hiciste muchos intentos seguidos. Esperá unos minutos y probá de nuevo.",
   inesperado: "Algo falló de nuestro lado. Probá de nuevo y, si se repite, avisá a la administración.",
@@ -80,6 +81,7 @@ export function humanizar(error: unknown, textos: Mensajes = mensajes): Fallo {
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     if (error.code === "P2002") return { ok: false, error: textos.repetido }
     if (error.code === "P2025") return { ok: false, error: textos.yaNoEsta }
+    if (error.code === "P2034") return { ok: false, error: textos.choque }
   }
   const auth = errorDeAuth(error)
   if (auth) {

@@ -8,6 +8,7 @@ import {
 import type { Cotizacion, Grupo } from "@/lib/predio/cotizacion"
 import { aFechaDb, deFechaDb, fechasEntre, sumarDiasIso } from "@/lib/predio/fechas"
 import { claveDeHora } from "@/lib/predio/horario"
+import { ErrorHumano } from "@/lib/errores"
 import { db } from "@/lib/prisma"
 
 const INTENTOS = 3
@@ -129,11 +130,24 @@ function filasDeOcupacion(nueva: NuevaReserva, unidades: string[]) {
   })
 }
 
+/// Locks the reservation row until the transaction ends and returns its current state.
+/// Every writer that touches a reservation's places calls this first, so they all lock in
+/// the same order (reservation, then places) and wait for each other instead of deadlocking.
+export async function bloquearReserva(tx: Prisma.TransactionClient, id: number) {
+  const [fila] = await tx.$queryRaw<{ estado: EstadoReserva; ingresoEn: Date | null }[]>`SELECT estado, ingresoEn FROM reservas WHERE id = ${id} FOR UPDATE`
+  return fila
+}
+
 /// Cambia una reserva que ya existe: datos, cliente y lugares, en una transacción. Si
 /// otro tomó un lugar mientras tanto, el índice único frena el cambio y no se toca nada.
 async function reemplazarUnaVez(id: number, nueva: NuevaReserva, unidades: string[]) {
   const detalle = { version: 2, cotizacion: nueva.cotizacion, ...(nueva.extra ? { extra: nueva.extra } : {}), ...nueva.detalle }
   return db().$transaction(async (tx) => {
+    // Stop if it was cancelled or checked in after the page looked at it.
+    const fila = await bloquearReserva(tx, id)
+    if (!fila) throw new ErrorHumano("No encontramos esa reserva. Abrila de nuevo desde Ver mi reserva.")
+    if (fila.estado === "CANCELADA") throw new ErrorHumano("Esta reserva está cancelada: hacé una nueva.")
+    if (fila.ingresoEn) throw new ErrorHumano("Esta reserva ya no se puede modificar por la web. Escribinos por WhatsApp.")
     const actual = await tx.reserva.findUniqueOrThrow({ where: { id }, select: { clienteId: true } })
     const { nombre, apellido, email, telefono } = nueva.cliente
     await tx.cliente.update({ where: { id: actual.clienteId }, data: { nombre, apellido, email, telefono } })

@@ -10,7 +10,7 @@ import { permisoParaAccion } from "@/lib/panel/sesion"
 import { aFechaDb, deFechaDb, fechasEntre, hoyEnElPredio } from "@/lib/predio/fechas"
 import { nombreDeUnidad } from "@/lib/predio/nombres"
 import { db } from "@/lib/prisma"
-import { detalleDe } from "@/lib/reservas"
+import { bloquearReserva, detalleDe } from "@/lib/reservas"
 
 /// Entre qué lugares se puede cambiar: una parrilla por otra parrilla o un quincho, un
 /// gazebo por otro gazebo o una palapa, y así.
@@ -140,12 +140,18 @@ export async function reasignarLugar(pedido: z.input<typeof pedidoDeReasignar>):
     const detalle = detalleDe(reserva.detalle)
     const lugaresPedidos = detalle.lugares && actual ? detalle.lugares.map((lugar) => (lugar.id === datos.desde ? { id: nuevo.id, nombre: nuevo.nombre } : lugar)) : detalle.lugares
     try {
-      await db().$transaction([
-        ...(actual
-          ? [db().ocupacion.updateMany({ where: { reservaId: reserva.id, unidadId: actual.unidadId }, data: { unidadId: nuevo.id } })]
-          : [db().ocupacion.createMany({ data: turnos.map((turno) => ({ reservaId: reserva.id, unidadId: nuevo.id, fecha: aFechaDb(turno.fecha), hora: turno.hora })) })]),
-        ...(lugaresPedidos !== detalle.lugares ? [db().reserva.update({ where: { id: reserva.id }, data: { detalle: { ...detalle, lugares: lugaresPedidos } as unknown as Prisma.InputJsonValue } })] : []),
-      ])
+      await db().$transaction(async (tx) => {
+        // Reservation row first, places after (like cancelling and modifying), and the
+        // checks again under the lock: it may have been cancelled or checked in meanwhile.
+        const fila = await bloquearReserva(tx, reserva.id)
+        exigir(fila, "Esa reserva ya no está. Actualizá la página.")
+        exigir(fila.estado !== "CANCELADA", "La reserva está cancelada: no tiene lugar para cambiar.")
+        const adentro = await tx.reservaPersona.count({ where: { reservaId: reserva.id, ingresoEn: { not: null } } })
+        exigir(!fila.ingresoEn && adentro === 0, "El grupo ya ingresó: el lugar es el que están ocupando y ya no se reasigna.")
+        if (actual) await tx.ocupacion.updateMany({ where: { reservaId: reserva.id, unidadId: actual.unidadId }, data: { unidadId: nuevo.id } })
+        else await tx.ocupacion.createMany({ data: turnos.map((turno) => ({ reservaId: reserva.id, unidadId: nuevo.id, fecha: aFechaDb(turno.fecha), hora: turno.hora })) })
+        if (lugaresPedidos !== detalle.lugares) await tx.reserva.update({ where: { id: reserva.id }, data: { detalle: { ...detalle, lugares: lugaresPedidos } as unknown as Prisma.InputJsonValue } })
+      })
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") throw new ErrorHumano(`${nuevo.nombre} se ocupó recién. Elegí otro lugar.`)
       throw error
