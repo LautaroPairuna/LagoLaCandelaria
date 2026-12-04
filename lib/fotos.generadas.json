@@ -516,6 +516,18 @@
     "respaldo": "/img/lago-1000.jpg",
     "huella": "a4dc25748bccdbb8"
   },
+  "/login-garza.jpg": {
+    "ancho": 1000,
+    "alto": 667,
+    "anchos": [
+      480,
+      768,
+      1000
+    ],
+    "base": "/img/login-garza",
+    "respaldo": "/img/login-garza-1000.jpg",
+    "huella": "059972ce020068c5"
+  },
   "/logo.png": {
     "ancho": 199,
     "alto": 199,
