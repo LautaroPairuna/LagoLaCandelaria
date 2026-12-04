@@ -3,7 +3,7 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 
 import { atajosDeCaja } from "@/app/panel/caja/periodo"
-import { BorrarMovimiento } from "@/components/panel/caja/borrar-movimiento"
+import { AnularMovimiento } from "@/components/panel/caja/anular-movimiento"
 import { tipoDeRenglon, type FiltroDeCajon, type Resumen } from "@/lib/panel/caja"
 import { fechaLargaPanel } from "@/lib/panel/formato"
 import { nombreDelCajon, nombreDeSeccion, type Renglon } from "@/lib/panel/libro-caja"
@@ -41,7 +41,7 @@ export function PestanasDeCaja({ activa, desde, hasta }: { activa: PestanaDeCaja
           key={pestana.id}
           href={`${pestana.href}?${new URLSearchParams({ desde, hasta })}`}
           aria-current={pestana.id === activa ? "page" : undefined}
-          className={cn("shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap", pestana.id === activa ? "bg-panel-ink text-white" : "hover:bg-panel")}
+          className={cn("shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap", pestana.id === activa ? "bg-panel-verde text-white" : "hover:bg-panel")}
         >
           {pestana.nombre}
         </Link>
@@ -82,7 +82,7 @@ export function SelectorDePeriodo({ ruta, hoy, desde, hasta, extras = {} }: { ru
             aria-current={activo === atajo.id ? "true" : undefined}
             className={cn(
               "shrink-0 rounded-full border px-4 py-2 text-sm font-semibold",
-              activo === atajo.id ? "border-panel-ink bg-panel-ink text-white" : "border-panel-line bg-white hover:border-panel-muted",
+              activo === atajo.id ? "border-panel-verde bg-panel-verde text-white" : "border-panel-line bg-white hover:border-panel-muted",
             )}
           >
             {atajo.nombre}
@@ -139,7 +139,7 @@ export function TarjetasDeCajones({ resumen, hasta, conEgreso, nota }: { resumen
                     <dd className="font-display mt-1 text-lg tracking-tight tabular-nums md:text-2xl">{pesos(cajon.egreso)}</dd>
                   </div>
                 ) : null}
-                <div className="rounded-2xl bg-panel-ink px-3 py-2.5 text-white">
+                <div className="rounded-2xl bg-panel-verde px-3 py-2.5 text-white">
                   <dt className="text-xs font-bold tracking-wide text-white/75 uppercase">{conEgreso ? "Balance" : "Acumulado"}</dt>
                   <dd className={cn("font-display mt-1 text-lg tracking-tight tabular-nums md:text-2xl", cajon.balance < 0 && "text-[#ffb4ab]")}>{pesos(cajon.balance)}</dd>
                   <dd className="text-[0.7rem] text-white/70">al {fechaCorta(hasta)}</dd>
@@ -193,7 +193,7 @@ export function ListaDeRenglones({
               aria-current={filtro === item.id ? "true" : undefined}
               className={cn(
                 "rounded-full border px-4 py-1.5 text-sm font-semibold",
-                filtro === item.id ? "border-panel-ink bg-panel-ink text-white" : "border-panel-line bg-white hover:border-panel-muted",
+                filtro === item.id ? "border-panel-verde bg-panel-verde text-white" : "border-panel-line bg-white hover:border-panel-muted",
               )}
             >
               {item.nombre}
@@ -228,6 +228,7 @@ const colorDeSeccion = {
 
 function RenglonDeCaja({ renglon, conSeccion }: { renglon: Renglon; conSeccion: boolean }) {
   const ingreso = renglon.sentido === "ingreso"
+  const anulada = renglon.origen === "movimiento" ? renglon.anulacion : null
   const Flecha = ingreso ? ArrowDownLeft : ArrowUpRight
   const enlace =
     renglon.origen === "cobro"
@@ -236,14 +237,14 @@ function RenglonDeCaja({ renglon, conSeccion }: { renglon: Renglon; conSeccion: 
         ? `${renglon.local === "RESTAURANTE" ? `${locales.RESTAURANTE.base}/cuentas` : locales.BAR.base}?fecha=${renglon.fecha}`
         : null
   return (
-    <li className="flex items-center gap-3 py-3">
+    <li className={cn("flex items-center gap-3 py-3", anulada && "opacity-60")}>
       <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", ingreso ? "bg-[#e6f5e4] text-[#24622a]" : "bg-[#fde9e7] text-[#a32020]")}>
         <Flecha className="size-4" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-center gap-2">
           {conSeccion ? <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-bold", colorDeSeccion[renglon.seccion])}>{nombreDeSeccion[renglon.seccion]}</span> : null}
-          <span className="truncate font-semibold">
+          <span className={cn("truncate font-semibold", anulada && "line-through")}>
             {enlace ? (
               <Link href={enlace} className="hover:underline">
                 {renglon.concepto}
@@ -258,14 +259,20 @@ function RenglonDeCaja({ renglon, conSeccion }: { renglon: Renglon; conSeccion: 
           {fechaCorta(renglon.fecha)} {hora.format(renglon.hora)} · {nombreDelCajon[renglon.cajon]} · {tipoDeRenglon(renglon)}
           {renglon.registradoPor ? ` · ${renglon.registradoPor}` : ""}
         </span>
+        {anulada ? (
+          <span className="block text-xs font-semibold text-[#a32020]">
+            Anulado{anulada.por ? ` por ${anulada.por}` : ""} el {fechaCorta(new Date(anulada.en).toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }))} a las {hora.format(new Date(anulada.en))}
+            {anulada.motivo ? `: ${anulada.motivo}` : ""}
+          </span>
+        ) : null}
       </span>
-      <span className={cn("shrink-0 text-right font-semibold tabular-nums", ingreso ? "text-[#24622a]" : "text-[#a32020]")}>
+      <span className={cn("shrink-0 text-right font-semibold tabular-nums", ingreso ? "text-[#24622a]" : "text-[#a32020]", anulada && "line-through")}>
         {ingreso ? "+" : "−"}
         {pesos(renglon.monto)}
         {renglon.origen === "cobro" && renglon.descuento ? <span className="block text-xs font-normal text-panel-muted">−{pesos(renglon.descuento)} desc.</span> : null}
       </span>
       <span className="w-9 shrink-0">
-        {renglon.origen === "movimiento" ? <BorrarMovimiento id={renglon.movimientoId} descripcion={`«${renglon.concepto}» por ${pesos(renglon.monto)}`} /> : null}
+        {renglon.origen === "movimiento" && !anulada ? <AnularMovimiento id={renglon.movimientoId} descripcion={`«${renglon.concepto}» por ${pesos(renglon.monto)}`} /> : null}
       </span>
     </li>
   )

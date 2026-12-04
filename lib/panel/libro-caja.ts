@@ -1,8 +1,9 @@
-import type { Cajon, FormaPago, Local, TipoMovimiento } from "@/generated/prisma/enums"
+import type { FormaPago, Local, TipoMovimiento } from "@/generated/prisma/enums"
 import { saldoDe } from "@/lib/panel/cobros"
 import { conDescuentoEfectivo } from "@/lib/predio/tarifas"
 
-export type { Cajon }
+/// Efectivo o banco (cualquier cuenta). Las cuentas de a una se ven en Tesorería.
+export type Cajon = "EFECTIVO" | "BANCO"
 
 export const cajones: { id: Cajon; nombre: string; detalle: string }[] = [
   { id: "EFECTIVO", nombre: "Caja · Efectivo", detalle: "Lo que está en el mostrador" },
@@ -29,7 +30,7 @@ export function cajonDe(forma: FormaPago): Cajon {
   return forma === "EFECTIVO" ? "EFECTIVO" : "BANCO"
 }
 
-const otro = (cajon: Cajon): Cajon => (cajon === "EFECTIVO" ? "BANCO" : "EFECTIVO")
+const cajonDeCuenta = (cuentaId: number | null): Cajon => (cuentaId === null ? "EFECTIVO" : "BANCO")
 
 /// Un renglón de la caja. Los cobros de reservas y las cuentas de los locales no se
 /// borran desde la caja (se corrigen donde se cargaron); los movimientos manuales sí.
@@ -46,18 +47,30 @@ export type Renglon = {
 } & (
   | { origen: "cobro"; reservaId: number; codigo: string; forma: FormaPago; descuento: number }
   | { origen: "cuenta"; local: Local; cuentaId: number; forma: FormaPago }
-  | { origen: "movimiento"; movimientoId: number; tipo: TipoMovimiento }
+  | { origen: "movimiento"; movimientoId: number; tipo: TipoMovimiento; anulacion: Anulacion | null }
 )
+
+/// Un movimiento anulado se sigue viendo, tachado, pero no suma.
+export type Anulacion = { en: Date; por: string | null; motivo: string | null }
+
+export const cuenta = (renglon: object) => !("anulacion" in renglon && renglon.anulacion)
 
 export type MovimientoLeido = {
   id: number
   tipo: TipoMovimiento
-  cajon: Cajon
+  cuentaId: number | null
+  destinoSeccion: string | null
+  destinoCuentaId: number | null
   fecha: string
-  concepto: string
+  rubro: string | null
+  concepto: string | null
+  detalle: string
   monto: number
   registradoPor: string | null
   creadoEn: Date
+  anuladoEn: Date | null
+  anuladoPor?: string | null
+  motivoAnulacion?: string | null
   seccion?: string
 }
 
@@ -65,41 +78,51 @@ export function esSeccionDeCaja(valor: unknown): valor is Seccion {
   return typeof valor === "string" && (secciones as string[]).includes(valor)
 }
 
-/// Un movimiento manual en renglones: una transferencia entre cajones son dos, la
-/// salida de un cajón y la entrada al otro.
+const sentidoDe: Record<Exclude<TipoMovimiento, "TRANSFERENCIA">, "ingreso" | "egreso"> = {
+  INGRESO: "ingreso",
+  APORTE_SOCIO: "ingreso",
+  EGRESO: "egreso",
+  RETIRO_SOCIO: "egreso",
+}
+
+/// Un movimiento manual en renglones: una transferencia son dos, la salida de un lugar y
+/// la entrada al otro (que puede ser de otra caja). Lo anulado va con su anulación.
 export function renglonesDeMovimiento(movimiento: MovimientoLeido): Renglon[] {
+  const seccion = esSeccionDeCaja(movimiento.seccion) ? movimiento.seccion : "predio"
   const base = {
     origen: "movimiento" as const,
-    seccion: esSeccionDeCaja(movimiento.seccion) ? movimiento.seccion : "predio",
+    seccion,
     movimientoId: movimiento.id,
     tipo: movimiento.tipo,
     fecha: movimiento.fecha,
     hora: movimiento.creadoEn,
     monto: movimiento.monto,
-    concepto: movimiento.concepto,
+    concepto: [movimiento.concepto, movimiento.detalle].filter(Boolean).join(" · "),
     registradoPor: movimiento.registradoPor,
+    anulacion: movimiento.anuladoEn ? { en: movimiento.anuladoEn, por: movimiento.anuladoPor ?? null, motivo: movimiento.motivoAnulacion ?? null } : null,
   }
   if (movimiento.tipo === "TRANSFERENCIA") {
+    const destino = esSeccionDeCaja(movimiento.destinoSeccion) ? movimiento.destinoSeccion : seccion
     return [
-      { ...base, clave: `m${movimiento.id}-sale`, cajon: movimiento.cajon, sentido: "egreso" },
-      { ...base, clave: `m${movimiento.id}-entra`, cajon: otro(movimiento.cajon), sentido: "ingreso" },
+      { ...base, clave: `m${movimiento.id}-sale`, cajon: cajonDeCuenta(movimiento.cuentaId), sentido: "egreso" },
+      { ...base, seccion: destino, clave: `m${movimiento.id}-entra`, cajon: cajonDeCuenta(movimiento.destinoCuentaId), sentido: "ingreso" },
     ]
   }
-  return [{ ...base, clave: `m${movimiento.id}`, cajon: movimiento.cajon, sentido: movimiento.tipo === "INGRESO" ? "ingreso" : "egreso" }]
+  return [{ ...base, clave: `m${movimiento.id}`, cajon: cajonDeCuenta(movimiento.cuentaId), sentido: sentidoDe[movimiento.tipo] }]
 }
 
 export type TotalesDelCajon = { ingreso: number; egreso: number }
 
 /// Lo que entró en el período por sección y cajón (para la caja general).
 export function ingresosPorSeccion(renglones: Pick<Renglon, "seccion" | "cajon" | "sentido" | "monto">[]) {
-  const tabla = Object.fromEntries(secciones.map((seccion) => [seccion, { EFECTIVO: 0, BANCO: 0 }])) as Record<Seccion, Record<Cajon, number>>
-  for (const renglon of renglones) tabla[renglon.seccion][renglon.cajon] += renglon.sentido === "ingreso" ? renglon.monto : -renglon.monto
+  const tabla = Object.fromEntries(secciones.map((seccion) => [seccion, { EFECTIVO: 0, BANCO: 0 } as Record<Cajon, number>])) as Record<Seccion, Record<Cajon, number>>
+  for (const renglon of renglones.filter(cuenta)) tabla[renglon.seccion][renglon.cajon] += renglon.sentido === "ingreso" ? renglon.monto : -renglon.monto
   return tabla
 }
 
 export function totalesPorCajon(renglones: Pick<Renglon, "cajon" | "sentido" | "monto">[]): Record<Cajon, TotalesDelCajon> {
   const totales: Record<Cajon, TotalesDelCajon> = { EFECTIVO: { ingreso: 0, egreso: 0 }, BANCO: { ingreso: 0, egreso: 0 } }
-  for (const renglon of renglones) totales[renglon.cajon][renglon.sentido] += renglon.monto
+  for (const renglon of renglones.filter(cuenta)) totales[renglon.cajon][renglon.sentido] += renglon.monto
   return totales
 }
 

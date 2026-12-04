@@ -5,6 +5,7 @@ import { z } from "zod"
 
 import { accion, ErrorHumano, exigir, type Resultado } from "@/lib/errores"
 import { anotar, registrarActividad } from "@/lib/panel/actividad"
+import { cuentaDeCobro, exigirCajaActiva, exigirCajaActivaAntes } from "@/lib/panel/cuenta-de-cobro"
 import { cobroPropuesto } from "@/lib/panel/libro-caja"
 import { puedeVer } from "@/lib/panel/roles"
 import { permisoParaAccion } from "@/lib/panel/sesion"
@@ -79,6 +80,8 @@ export async function reservarEnElPredio(pedido: z.input<typeof pedidoDeAlta>): 
 
     const cotizacion = cotizarDia(grupo, tipoDeDia(datos.fecha, await diasEspeciales(datos.fecha, datos.fecha)), await leerPrecios())
     const quien = sesion.user.name.slice(0, 80)
+    // Con la Caja Puerta en pausa no se cobra: se avisa antes de guardar la reserva.
+    if (cobra) await exigirCajaActivaAntes("reservas", "cobrar")
     const creada = await crearReserva({
       modulo: "FINDE_FAMILIA",
       origen: "PREDIO",
@@ -100,13 +103,17 @@ export async function reservarEnElPredio(pedido: z.input<typeof pedidoDeAlta>): 
       throw new ErrorHumano(`${elegidas.length === 1 ? `La ${nombreDeUnidad[elegidas[0].tipo].toLowerCase()} ${elegidas[0].etiqueta} ya está tomada` : "Alguno de esos lugares ya está tomado"} ese día. Elegí otro.`)
     }
 
+    // Si la caja se pausó justo entre el aviso y el cobro, la reserva ya quedó cargada:
+    // se anota igual y se avisa que falta cobrarla.
+    let sinCobrar: string | null = null
     if (cobra || ingresan) {
       await db().$transaction(async (tx) => {
         if (datos.cobro) {
           const propuesto = cobroPropuesto(cotizacion.total, [], datos.cobro)
           if (propuesto.importe > 0) {
+            await exigirCajaActiva(tx, "reservas", "cobrar")
             await tx.pago.create({
-              data: { reservaId: creada.id, fecha: aFechaDb(hoy), forma: datos.cobro, ...propuesto, detalle: "Saldo", registradoPor: quien },
+              data: { reservaId: creada.id, fecha: aFechaDb(hoy), forma: datos.cobro, cuentaId: await cuentaDeCobro(tx, datos.cobro), ...propuesto, detalle: "Saldo", registradoPor: quien },
             })
             await registrarActividad(tx, {
               usuario: quien,
@@ -120,6 +127,9 @@ export async function reservarEnElPredio(pedido: z.input<typeof pedidoDeAlta>): 
           }
         }
         if (ingresan) await tx.reserva.update({ where: { id: creada.id }, data: { ingresoEn: new Date(), ingresoPor: quien } })
+      }).catch((error: unknown) => {
+        if (!(error instanceof ErrorHumano)) throw error
+        sinCobrar = error.message
       })
     }
 
@@ -130,6 +140,7 @@ export async function reservarEnElPredio(pedido: z.input<typeof pedidoDeAlta>): 
       detalle: `Cargó la reserva ${creada.id} (${creada.codigo}) de ${datos.nombre} ${datos.apellido} para el ${datos.fecha.split("-").reverse().join("/")}, ${grupo.adultos + grupo.menores + grupo.sinCargo} personas${datos.fecha === hoy ? ", llegó sin reserva" : ""}${ingresan ? ", ya ingresaron" : ""}`,
       reservaId: creada.id,
     })
+    if (sinCobrar) throw new ErrorHumano(`La reserva ${creada.id} quedó cargada, pero no se cobró ni se marcó el ingreso. ${sinCobrar}`)
     return { ok: true, id: creada.id }
   })
 }

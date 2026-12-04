@@ -5,9 +5,11 @@ import { z } from "zod"
 
 import { accion, ErrorHumano, exigir, type Resultado } from "@/lib/errores"
 import { registrarActividad } from "@/lib/panel/actividad"
-import { nombreDeSeccion, nombreDelCajon, type Seccion } from "@/lib/panel/libro-caja"
+import { cuentaDeCobro, exigirCajaActiva } from "@/lib/panel/cuenta-de-cobro"
+import { nombreDeSeccion, type Seccion } from "@/lib/panel/libro-caja"
 import type { PanelId } from "@/lib/panel/roles"
 import { permisoParaAccion } from "@/lib/panel/sesion"
+import { nombreDeTipo, permisosParaAnular } from "@/lib/panel/tesoreria"
 import { aFechaDb, deFechaDb, esFechaIso, hoyEnElPredio, sumarDiasIso } from "@/lib/predio/fechas"
 import { pesos } from "@/lib/predio/tarifas"
 import { db } from "@/lib/prisma"
@@ -22,17 +24,21 @@ const nuevoMovimiento = z.object({
   seccion: z.enum(["predio", "reservas", "restaurante", "bar"]).default("predio"),
 })
 
+const motivo = z.string().trim().min(3, "Contá por qué lo anulás: «Lo cargué dos veces», «Era de otra caja».").max(160, "El motivo es muy largo: hasta 160 letras.")
+
 // Cada caja la maneja su panel (y la Caja, que ve todas); la del predio, solo la Caja.
 const panelesDeSeccion: Record<Seccion, PanelId[]> = { predio: ["caja"], reservas: ["caja", "puerta"], restaurante: ["caja", "restaurante"], bar: ["caja", "bar"] }
 
-const otroCajon = { EFECTIVO: "BANCO", BANCO: "EFECTIVO" } as const
-
-function describir(movimiento: { tipo: "INGRESO" | "EGRESO" | "TRANSFERENCIA"; cajon: "EFECTIVO" | "BANCO"; monto: number; concepto: string }) {
+function describir(movimiento: { tipo: keyof typeof nombreDeTipo; cuentaId: number | null; destinoCuentaId: number | null; monto: number; detalle: string }) {
+  const medio = (cuentaId: number | null) => (cuentaId === null ? "efectivo" : "banco")
   const monto = pesos(movimiento.monto)
-  if (movimiento.tipo === "TRANSFERENCIA") return `pase de ${monto} de ${nombreDelCajon[movimiento.cajon]} a ${nombreDelCajon[otroCajon[movimiento.cajon]]}: ${movimiento.concepto}`
-  return `${movimiento.tipo === "INGRESO" ? "ingreso" : "egreso"} de ${monto} en ${nombreDelCajon[movimiento.cajon]}: ${movimiento.concepto}`
+  if (movimiento.tipo === "TRANSFERENCIA") return `pase de ${monto} de ${medio(movimiento.cuentaId)} a ${medio(movimiento.destinoCuentaId)}: ${movimiento.detalle}`
+  return `${nombreDeTipo[movimiento.tipo].toLowerCase()} de ${monto} en ${medio(movimiento.cuentaId)}: ${movimiento.detalle}`
 }
 
+/// Carga un egreso o un pase entre el efectivo y el banco de la misma caja. El banco es
+/// la cuenta para cobrar. (La carga con rubro, concepto y cualquier lugar llega con la
+/// pantalla nueva de Tesorería.)
 export async function cargarMovimiento(pedido: z.input<typeof nuevoMovimiento>): Promise<Resultado<{ id: number }>> {
   return accion("cargarMovimiento", async () => {
     const datos = nuevoMovimiento.parse(pedido)
@@ -41,8 +47,24 @@ export async function cargarMovimiento(pedido: z.input<typeof nuevoMovimiento>):
     exigir(esFechaIso(datos.fecha) && datos.fecha <= hoy && datos.fecha >= sumarDiasIso(hoy, -400), "Elegí una fecha de hoy o anterior, dentro del último año.")
     const quien = sesion.user.name.slice(0, 80)
     const id = await db().$transaction(async (tx) => {
-      const creado = await tx.movimientoCaja.create({ data: { ...datos, fecha: aFechaDb(datos.fecha), registradoPor: quien }, select: { id: true } })
-      await registrarActividad(tx, { usuario: quien, userId: sesion.user.id, seccion: "caja", accion: "movimiento", detalle: `Cargó un ${describir(datos)} (caja de ${nombreDeSeccion[datos.seccion].toLowerCase()})`, monto: datos.monto })
+      await exigirCajaActiva(tx, datos.seccion, "cargar movimientos")
+      const banco = await cuentaDeCobro(tx, "TRANSFERENCIA")
+      if (banco === null && (datos.cajon === "BANCO" || datos.tipo === "TRANSFERENCIA")) throw new ErrorHumano("No hay ninguna cuenta de banco activa. Activá una en Tesorería → Configurar.")
+      const cuentaId = datos.cajon === "BANCO" ? banco : null
+      const destinoCuentaId = datos.tipo === "TRANSFERENCIA" ? (datos.cajon === "BANCO" ? null : banco) : null
+      const movimiento = {
+        tipo: datos.tipo,
+        fecha: aFechaDb(datos.fecha),
+        seccion: datos.seccion,
+        cuentaId,
+        destinoSeccion: datos.tipo === "TRANSFERENCIA" ? datos.seccion : null,
+        destinoCuentaId,
+        detalle: datos.concepto,
+        monto: datos.monto,
+        registradoPor: quien,
+      }
+      const creado = await tx.movimientoCaja.create({ data: movimiento, select: { id: true } })
+      await registrarActividad(tx, { usuario: quien, userId: sesion.user.id, seccion: "caja", accion: "movimiento", detalle: `Cargó un ${describir(movimiento)} (caja de ${nombreDeSeccion[datos.seccion].toLowerCase()})`, monto: datos.monto })
       return creado.id
     })
     revalidatePath("/panel", "layout")
@@ -50,23 +72,31 @@ export async function cargarMovimiento(pedido: z.input<typeof nuevoMovimiento>):
   })
 }
 
-export async function borrarMovimiento(pedido: { id: number }): Promise<Resultado<{ id: number }>> {
-  return accion("borrarMovimiento", async () => {
+/// Un movimiento no se borra: queda anulado, con quién, cuándo y por qué, y deja de
+/// sumar en los saldos.
+export async function anularMovimiento(pedido: { id: number; motivo: string }): Promise<Resultado<{ id: number }>> {
+  return accion("anularMovimiento", async () => {
     const id = z.number().int().positive().parse(pedido.id)
-    const existente = await db().movimientoCaja.findUnique({ where: { id }, select: { seccion: true } })
-    if (!existente) throw new ErrorHumano("Ese movimiento ya no estaba: alguien lo borró antes. Te mostramos cómo quedó.")
-    const sesion = await permisoParaAccion(...panelesDeSeccion[(existente.seccion in panelesDeSeccion ? existente.seccion : "predio") as Seccion])
+    const porQue = motivo.parse(pedido.motivo)
+    const existente = await db().movimientoCaja.findUnique({ where: { id }, select: { tipo: true, seccion: true, destinoSeccion: true } })
+    if (!existente) throw new ErrorHumano("Ese movimiento no existe. Actualizá la página.")
+    // Cada punta de una transferencia pide el permiso de su caja; los socios, Tesorería.
+    let sesion = null
+    for (const paneles of permisosParaAnular(existente)) sesion = await permisoParaAccion(...paneles)
+    if (!sesion) throw new ErrorHumano("No tenés permiso para anular este movimiento.")
     const quien = sesion.user.name.slice(0, 80)
     await db().$transaction(async (tx) => {
-      const movimiento = await tx.movimientoCaja.findUnique({ where: { id } })
-      if (!movimiento) throw new ErrorHumano("Ese movimiento ya no estaba: alguien lo borró antes. Te mostramos cómo quedó.")
-      await tx.movimientoCaja.delete({ where: { id } })
+      await exigirCajaActiva(tx, [existente.seccion, existente.destinoSeccion ?? existente.seccion], "anular movimientos")
+      // Solo se anula si nadie lo anuló en el medio.
+      const { count } = await tx.movimientoCaja.updateMany({ where: { id, anuladoEn: null }, data: { anuladoEn: new Date(), anuladoPor: quien, motivoAnulacion: porQue } })
+      if (count === 0) throw new ErrorHumano("Ese movimiento ya estaba anulado. Te mostramos cómo quedó.")
+      const movimiento = await tx.movimientoCaja.findUniqueOrThrow({ where: { id } })
       await registrarActividad(tx, {
         usuario: quien,
         userId: sesion.user.id,
         seccion: "caja",
-        accion: "movimiento borrado",
-        detalle: `Borró un ${describir(movimiento)} (del ${deFechaDb(movimiento.fecha).split("-").reverse().join("/")})`,
+        accion: "movimiento anulado",
+        detalle: `Anuló un ${describir(movimiento)} (del ${deFechaDb(movimiento.fecha).split("-").reverse().join("/")}). Motivo: ${porQue}`.slice(0, 255),
         monto: movimiento.monto,
       })
     })

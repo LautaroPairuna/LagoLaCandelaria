@@ -6,6 +6,8 @@ import { z } from "zod"
 import type { Local } from "@/generated/prisma/enums"
 import { accion, ErrorHumano, exigir, type Resultado } from "@/lib/errores"
 import { anotar, registrarActividad } from "@/lib/panel/actividad"
+import { cuentaDeCobro, exigirCajaActiva } from "@/lib/panel/cuenta-de-cobro"
+import { seccionDelLocal } from "@/lib/panel/libro-caja"
 import { locales, totalDeCuenta } from "@/lib/panel/local"
 import { pesos } from "@/lib/predio/tarifas"
 import { permisoParaAccion } from "@/lib/panel/sesion"
@@ -212,7 +214,8 @@ export async function cobrarCuenta(pedido: { cuentaId: number; forma: "EFECTIVO"
     exigir(items.length > 0, `La cuenta de ${cuenta.mesa} está vacía: cargá el pedido antes de cobrar.`)
     const total = totalDeCuenta(items)
     await db().$transaction(async (tx) => {
-      await tx.cuentaDeMesa.update({ where: { id: cuenta.id }, data: { estado: "COBRADA", forma, cobradaEn: new Date(), cobradaPor: quien(sesion) } })
+      await exigirCajaActiva(tx, seccionDelLocal(cuenta.local), "cobrar")
+      await tx.cuentaDeMesa.update({ where: { id: cuenta.id }, data: { estado: "COBRADA", forma, cuentaId: await cuentaDeCobro(tx, forma), cobradaEn: new Date(), cobradaPor: quien(sesion) } })
       await registrarActividad(tx, {
         usuario: quien(sesion),
         userId: sesion.user.id,
@@ -233,7 +236,8 @@ export async function reabrirCuenta(pedido: { cuentaId: number }): Promise<Resul
     if (cuenta.estado === "COBRADA") {
       const items = await db().itemDeCuenta.findMany({ where: { cuentaId: cuenta.id }, select: { precio: true, cantidad: true } })
       await db().$transaction(async (tx) => {
-        await tx.cuentaDeMesa.update({ where: { id: cuenta.id }, data: { estado: "ABIERTA", forma: null, cobradaEn: null, cobradaPor: null } })
+        await exigirCajaActiva(tx, seccionDelLocal(cuenta.local), "reabrir una cuenta cobrada")
+        await tx.cuentaDeMesa.update({ where: { id: cuenta.id }, data: { estado: "ABIERTA", forma: null, cuentaId: null, cobradaEn: null, cobradaPor: null } })
         await registrarActividad(tx, {
           usuario: quien(sesion),
           userId: sesion.user.id,

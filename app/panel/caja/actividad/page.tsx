@@ -21,6 +21,7 @@ const colorDeAccion: Record<string, string> = {
   "cobro anulado": "bg-[#fde9e7] text-[#a32020]",
   movimiento: "bg-[#eaf3fb] text-[#1f5a8a]",
   "movimiento borrado": "bg-[#fde9e7] text-[#a32020]",
+  "movimiento anulado": "bg-[#fde9e7] text-[#a32020]",
 }
 
 export default async function ActividadDeCaja() {
@@ -39,9 +40,8 @@ export default async function ActividadDeCaja() {
         Volver a la Caja
       </Link>
       <header className="mt-4">
-        <p className="text-xs font-bold tracking-[0.16em] text-panel-naranja uppercase">Caja</p>
-        <h1 className="font-display mt-1 text-2xl tracking-tight md:mt-2 md:text-4xl">Actividad</h1>
-        <p className="mt-2 max-w-2xl text-sm text-panel-muted">
+        <h1 className="font-display text-3xl tracking-tight md:text-4xl">Actividad de la caja</h1>
+        <p className="mt-1 max-w-2xl text-sm text-panel-muted">
           Quién cobró, quién dio de baja un cobro y quién cargó o borró movimientos. Se muestran los últimos {MAXIMO} registros.
         </p>
       </header>

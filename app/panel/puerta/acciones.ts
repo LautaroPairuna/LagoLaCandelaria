@@ -5,6 +5,7 @@ import { z } from "zod"
 
 import { accion, exigir, ErrorHumano, mensajes, type Resultado } from "@/lib/errores"
 import { anotar, registrarActividad } from "@/lib/panel/actividad"
+import { cuentaDeCobro, exigirCajaActiva } from "@/lib/panel/cuenta-de-cobro"
 import { cobroPropuesto } from "@/lib/panel/libro-caja"
 import { puedeVer } from "@/lib/panel/roles"
 import { permisoParaAccion } from "@/lib/panel/sesion"
@@ -165,6 +166,7 @@ export async function cobrar(pedido: z.input<typeof pedidoDeCobro>): Promise<Res
     const quien = sesion.user.name.slice(0, 80)
 
     const cobrado = await db().$transaction(async (tx) => {
+      await exigirCajaActiva(tx, "reservas", "cobrar")
       const reserva = await tx.reserva.findUnique({
         where: { id },
         select: { estado: true, total: true, detalle: true, codigo: true, pagos: { select: { importe: true, descuento: true, forma: true } } },
@@ -187,6 +189,7 @@ export async function cobrar(pedido: z.input<typeof pedidoDeCobro>): Promise<Res
           reservaId: id,
           fecha: aFechaDb(hoyEnElPredio()),
           forma,
+          cuentaId: await cuentaDeCobro(tx, forma),
           ...cobro,
           detalle: importe ? "Cobro" : "Saldo",
           registradoPor: quien,
@@ -219,6 +222,7 @@ export async function anularCobro(pedido: z.input<typeof pedidoDeAnulacion>): Pr
     const { pagoId } = pedidoDeAnulacion.parse(pedido)
     const quien = sesion.user.name.slice(0, 80)
     const importe = await db().$transaction(async (tx) => {
+      await exigirCajaActiva(tx, "reservas", "anular el cobro")
       const pago = await tx.pago.findUnique({ where: { id: pagoId }, select: { importe: true, forma: true, fecha: true, reservaId: true, reserva: { select: { codigo: true } } } })
       if (!pago) throw new ErrorHumano("Ese cobro ya no estaba: alguien lo anuló antes. Te mostramos cómo quedó.")
       await tx.pago.delete({ where: { id: pagoId } })

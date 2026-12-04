@@ -54,14 +54,14 @@ enum TipoDia {
 }
 
 model Cliente {
-  id       Int       @id @default(autoincrement())
-  dni      String?   @unique @db.VarChar(8)
-  nombre   String    @db.VarChar(80)
-  apellido String    @db.VarChar(80)
-  email    String?   @db.VarChar(120)
-  telefono String?   @db.VarChar(40)
-  creadoEn DateTime  @default(now())
-  reservas Reserva[]
+  id        Int                @id @default(autoincrement())
+  dni       String?            @unique @db.VarChar(8)
+  nombre    String             @db.VarChar(80)
+  apellido  String             @db.VarChar(80)
+  email     String?            @db.VarChar(120)
+  telefono  String?            @db.VarChar(40)
+  creadoEn  DateTime           @default(now())
+  reservas  Reserva[]
   contactos ContactoWhatsapp[]
 
   @@index([telefono])
@@ -72,54 +72,54 @@ model Cliente {
 /// El id es el número de reserva de las planillas. El token es lo que va en el link
 /// público del ticket, para que no se pueda adivinar recorriendo números.
 model Reserva {
-  id            Int              @id @default(autoincrement())
-  token         String           @unique @default(cuid()) @db.VarChar(40)
-  codigo        String           @unique @db.VarChar(12)
-  modulo        Modulo
-  estado        EstadoReserva    @default(PENDIENTE)
-  origen        OrigenReserva    @default(WEB)
-  desde         DateTime         @db.Date
-  hasta         DateTime         @db.Date
-  ingreso       String           @db.VarChar(5)
-  salida        String           @db.VarChar(5)
-  clienteId     Int
-  cliente       Cliente          @relation(fields: [clienteId], references: [id])
-  institucion   String?          @db.VarChar(120)
-  cargo         String?          @db.VarChar(80)
-  edadesGrupo   String?          @db.VarChar(120)
-  propuesta     String?          @db.VarChar(120)
+  id              Int                  @id @default(autoincrement())
+  token           String               @unique @default(cuid()) @db.VarChar(40)
+  codigo          String               @unique @db.VarChar(12)
+  modulo          Modulo
+  estado          EstadoReserva        @default(PENDIENTE)
+  origen          OrigenReserva        @default(WEB)
+  desde           DateTime             @db.Date
+  hasta           DateTime             @db.Date
+  ingreso         String               @db.VarChar(5)
+  salida          String               @db.VarChar(5)
+  clienteId       Int
+  cliente         Cliente              @relation(fields: [clienteId], references: [id])
+  institucion     String?              @db.VarChar(120)
+  cargo           String?              @db.VarChar(80)
+  edadesGrupo     String?              @db.VarChar(120)
+  propuesta       String?              @db.VarChar(120)
   /// En grupos familiares salen de reserva_personas y se guardan en la misma
   /// transacción; en grupos estudiantiles son el único dato (no se carga a cada alumno).
-  adultos       Int              @default(0) @db.SmallInt
-  menores       Int              @default(0) @db.SmallInt
-  sinCargo      Int              @default(0) @db.SmallInt
-  total         Int
-  formaPago     FormaPago?
-  notas         String?          @db.Text
+  adultos         Int                  @default(0) @db.SmallInt
+  menores         Int                  @default(0) @db.SmallInt
+  sinCargo        Int                  @default(0) @db.SmallInt
+  total           Int
+  formaPago       FormaPago?
+  notas           String?              @db.Text
   /// Primer ingreso al predio. En los grupos sin personas cargadas (estudiantiles) es
   /// el único registro de asistencia, junto con la salida.
-  ingresoEn     DateTime?
-  ingresoPor    String?          @db.VarChar(80)
-  salidaEn      DateTime?
+  ingresoEn       DateTime?
+  ingresoPor      String?              @db.VarChar(80)
+  salidaEn        DateTime?
   /// En las reservas por cantidad, cuántos entraron hasta ahora (los menores incluyen a
   /// los sin cargo). En cero con ingreso marcado, entró todo el grupo.
-  adultosAdentro Int           @default(0) @db.SmallInt
-  menoresAdentro Int           @default(0) @db.SmallInt
+  adultosAdentro  Int                  @default(0) @db.SmallInt
+  menoresAdentro  Int                  @default(0) @db.SmallInt
   /// Respuesta al mensaje del día anterior: CONFIRMO o CANCELO. Vacío, sin respuesta.
-  confirmacion   String?         @db.VarChar(12)
-  confirmacionEn DateTime?
+  confirmacion    String?              @db.VarChar(12)
+  confirmacionEn  DateTime?
   /// Cuándo se abrió el WhatsApp con el ticket desde el envío guiado de Puerta.
   ticketEnviadoEn DateTime?
   /// La solicitud tal como se emitió (personas, lugares, cotización): es el documento
   /// del ticket y no se recalcula si después cambian las tarifas.
-  detalle       Json
-  creadaEn      DateTime         @default(now())
-  actualizadaEn DateTime         @updatedAt
-  personas      ReservaPersona[]
-  ocupaciones   Ocupacion[]
-  pagos         Pago[]
-  contactos     ContactoWhatsapp[]
-  actividades   ActividadRealizada[]
+  detalle         Json
+  creadaEn        DateTime             @default(now())
+  actualizadaEn   DateTime             @updatedAt
+  personas        ReservaPersona[]
+  ocupaciones     Ocupacion[]
+  pagos           Pago[]
+  contactos       ContactoWhatsapp[]
+  actividades     ActividadRealizada[]
 
   @@index([desde])
   @@index([estado, desde])
@@ -129,17 +129,17 @@ model Reserva {
 }
 
 model ReservaPersona {
-  id          Int     @id @default(autoincrement())
+  id          Int                  @id @default(autoincrement())
   reservaId   Int
-  reserva     Reserva @relation(fields: [reservaId], references: [id], onDelete: Cascade)
-  familia     Int     @default(1) @db.SmallInt
-  responsable Boolean @default(false)
-  nombre      String  @db.VarChar(80)
-  apellido    String  @db.VarChar(80)
-  dni         String? @db.VarChar(8)
-  edad        Int     @db.SmallInt
-  cud         Boolean @default(false)
-  notas       String? @db.VarChar(400)
+  reserva     Reserva              @relation(fields: [reservaId], references: [id], onDelete: Cascade)
+  familia     Int                  @default(1) @db.SmallInt
+  responsable Boolean              @default(false)
+  nombre      String               @db.VarChar(80)
+  apellido    String               @db.VarChar(80)
+  dni         String?              @db.VarChar(8)
+  edad        Int                  @db.SmallInt
+  cud         Boolean              @default(false)
+  notas       String?              @db.VarChar(400)
   /// Asistencia de cada persona: sin ingreso está pendiente, con ingreso y sin salida
   /// está adentro, con salida ya se fue.
   ingresoEn   DateTime?
@@ -185,21 +185,25 @@ model Ocupacion {
 }
 
 model Pago {
-  id            Int       @id @default(autoincrement())
+  id            Int             @id @default(autoincrement())
   reservaId     Int
-  reserva       Reserva   @relation(fields: [reservaId], references: [id], onDelete: Cascade)
-  fecha         DateTime  @db.Date
+  reserva       Reserva         @relation(fields: [reservaId], references: [id], onDelete: Cascade)
+  fecha         DateTime        @db.Date
   /// Lo que se cobró. El descuento (10 % en efectivo) se guarda aparte para que el
   /// saldo de la reserva quede en cero aunque se haya cobrado menos que el total.
   importe       Int
-  descuento     Int       @default(0)
+  descuento     Int             @default(0)
   forma         FormaPago
-  detalle       String?   @db.VarChar(120)
-  registradoPor String?   @db.VarChar(80)
-  creadoEn      DateTime  @default(now())
+  detalle       String?         @db.VarChar(120)
+  registradoPor String?         @db.VarChar(80)
+  creadoEn      DateTime        @default(now())
+  /// En qué cuenta entró, si no fue en efectivo.
+  cuentaId      Int?
+  cuenta        CuentaBancaria? @relation(fields: [cuentaId], references: [id])
 
   @@index([reservaId])
   @@index([fecha])
+  @@index([cuentaId])
   @@map("pagos")
 }
 
@@ -301,31 +305,84 @@ enum TipoMovimiento {
   INGRESO
   EGRESO
   TRANSFERENCIA
+  RETIRO_SOCIO
+  APORTE_SOCIO
 }
 
-/// Los dos cajones de la caja: lo que está en el mostrador y lo que entra por banco
-/// (transferencias, tarjeta y otros medios).
-enum Cajon {
-  EFECTIVO
+enum TipoDeCuenta {
   BANCO
+  BILLETERA
 }
 
-/// Lo que entra o sale de la caja sin ser el cobro de una reserva: gastos, retiros,
-/// ingresos extra. Una transferencia pasa plata de un cajón al otro: `cajon` es de
-/// dónde sale.
+enum EstadoDeCaja {
+  ACTIVA
+  PAUSA
+  CERRADA
+}
+
+/// Una cuenta donde entra plata del Lago: un banco o una billetera virtual. No se borra:
+/// se pausa. La marcada `paraCobrar` es donde entran los cobros por banco. El saldo
+/// inicial es de la Caja Principal.
+model CuentaBancaria {
+  id           Int              @id @default(autoincrement())
+  nombre       String           @db.VarChar(60)
+  tipo         TipoDeCuenta     @default(BANCO)
+  alias        String           @default("") @db.VarChar(60)
+  cbu          String           @default("") @db.VarChar(30)
+  activa       Boolean          @default(true)
+  paraCobrar   Boolean          @default(false)
+  saldoInicial Int              @default(0)
+  creadoEn     DateTime         @default(now())
+  movimientos  MovimientoCaja[] @relation("origen")
+  entradas     MovimientoCaja[] @relation("destino")
+  pagos        Pago[]
+  cuentasMesa  CuentaDeMesa[]
+
+  @@map("cuentas_bancarias")
+}
+
+/// El estado y el efectivo inicial de cada caja. Las cajas son fijas (cada una va con su
+/// permiso): reservas (Puerta), bar, restaurante y predio (Principal).
+model Caja {
+  seccion      String       @id @db.VarChar(20)
+  estado       EstadoDeCaja @default(ACTIVA)
+  saldoInicial Int          @default(0)
+
+  @@map("cajas")
+}
+
+/// Lo que entra o sale de una caja sin ser un cobro: ingresos, egresos, transferencias
+/// entre lugares y retiros o aportes de socios. El medio es el efectivo (`cuentaId`
+/// null) o una cuenta. Rubro, concepto y socio se copian de las listas al cargar, así
+/// cambiarlas no toca lo cargado. No se borra: se anula, con quién, cuándo y por qué.
 model MovimientoCaja {
-  id            Int            @id @default(autoincrement())
-  tipo          TipoMovimiento
-  cajon         Cajon
-  fecha         DateTime       @db.Date
-  concepto      String         @db.VarChar(160)
-  monto         Int
-  registradoPor String?        @db.VarChar(80)
-  creadoEn      DateTime       @default(now())
-  /// De qué caja es: predio (la general), reservas (Puerta), restaurante o bar.
-  seccion       String         @default("predio") @db.VarChar(20)
+  id              Int             @id @default(autoincrement())
+  tipo            TipoMovimiento
+  fecha           DateTime        @db.Date
+  /// De qué caja es: predio (Principal), reservas (Puerta), restaurante o bar.
+  seccion         String          @default("predio") @db.VarChar(20)
+  cuentaId        Int?
+  cuenta          CuentaBancaria? @relation("origen", fields: [cuentaId], references: [id])
+  /// Solo en las transferencias: a qué caja y medio entra.
+  destinoSeccion  String?         @db.VarChar(20)
+  destinoCuentaId Int?
+  destinoCuenta   CuentaBancaria? @relation("destino", fields: [destinoCuentaId], references: [id])
+  /// Null en lo cargado antes de los conceptos: se muestra «Sin clasificar».
+  rubro           String?         @db.VarChar(40)
+  concepto        String?         @db.VarChar(40)
+  proveedor       String?         @db.VarChar(80)
+  socio           String?         @db.VarChar(40)
+  detalle         String          @db.VarChar(160)
+  monto           Int
+  registradoPor   String?         @db.VarChar(80)
+  creadoEn        DateTime        @default(now())
+  anuladoEn       DateTime?
+  anuladoPor      String?         @db.VarChar(80)
+  motivoAnulacion String?         @db.VarChar(160)
 
   @@index([fecha])
+  @@index([cuentaId])
+  @@index([destinoCuentaId])
   @@map("movimientos_caja")
 }
 
@@ -349,7 +406,6 @@ model Actividad {
   @@index([reservaId])
   @@map("actividad")
 }
-
 
 /// Los locales de comida: tienen su menú y sus cuentas, aparte de la caja del predio.
 enum Local {
@@ -382,22 +438,26 @@ model ItemDeMenu {
 /// La cuenta de una mesa: lo que pidieron y si ya está cobrada. Es la caja propia del
 /// local, separada de la del predio.
 model CuentaDeMesa {
-  id         Int            @id @default(autoincrement())
+  id         Int             @id @default(autoincrement())
   local      Local
-  fecha      DateTime       @db.Date
-  mesa       String         @db.VarChar(30)
-  titular    String?        @db.VarChar(80)
+  fecha      DateTime        @db.Date
+  mesa       String          @db.VarChar(30)
+  titular    String?         @db.VarChar(80)
   reservaId  Int?
-  estado     EstadoCuenta   @default(ABIERTA)
+  estado     EstadoCuenta    @default(ABIERTA)
   forma      FormaPago?
   cobradaEn  DateTime?
-  cobradaPor String?        @db.VarChar(80)
-  abiertaPor String?        @db.VarChar(80)
-  creadoEn   DateTime       @default(now())
+  cobradaPor String?         @db.VarChar(80)
+  abiertaPor String?         @db.VarChar(80)
+  creadoEn   DateTime        @default(now())
   items      ItemDeCuenta[]
+  /// En qué cuenta entró el cobro, si no fue en efectivo.
+  cuentaId   Int?
+  cuenta     CuentaBancaria? @relation(fields: [cuentaId], references: [id])
 
   @@index([local, fecha])
   @@index([reservaId])
+  @@index([cuentaId])
   @@map("cuentas_de_mesa")
 }
 
@@ -447,7 +507,6 @@ model ProfesorDeActividad {
   @@unique([userId, actividad])
   @@map("profesores_actividad")
 }
-
 
 /// Ajustes que cambia la administración sin tocar el código: el cupo de palapas que se
 /// ofrecen por la web y el alias para transferir la seña de los bungalows.

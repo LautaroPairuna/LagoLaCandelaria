@@ -2,7 +2,20 @@ import { describe, expect, it } from "vitest"
 
 import { cajonDe, cobroPropuesto, deudaDe, ingresosPorSeccion, renglonesDeMovimiento, totalesPorCajon } from "@/lib/panel/libro-caja"
 
-const movimiento = { id: 1, fecha: "2026-10-07", concepto: "Depósito", monto: 50_000, registradoPor: "Ana", creadoEn: new Date() }
+const movimiento = {
+  id: 1,
+  fecha: "2026-10-07",
+  rubro: null,
+  concepto: null,
+  detalle: "Depósito",
+  monto: 50_000,
+  registradoPor: "Ana",
+  creadoEn: new Date(),
+  anuladoEn: null,
+  cuentaId: null,
+  destinoSeccion: null,
+  destinoCuentaId: null,
+}
 
 describe("cajones", () => {
   it("el efectivo va al mostrador y el resto al banco", () => {
@@ -12,7 +25,7 @@ describe("cajones", () => {
   })
 
   it("una transferencia sale de un cajón y entra al otro", () => {
-    const renglones = renglonesDeMovimiento({ ...movimiento, tipo: "TRANSFERENCIA", cajon: "EFECTIVO" })
+    const renglones = renglonesDeMovimiento({ ...movimiento, tipo: "TRANSFERENCIA", destinoSeccion: "predio", destinoCuentaId: 1 })
     expect(renglones.map((renglon) => [renglon.cajon, renglon.sentido])).toEqual([
       ["EFECTIVO", "egreso"],
       ["BANCO", "ingreso"],
@@ -22,10 +35,29 @@ describe("cajones", () => {
 
   it("ingresos y egresos manuales quedan en su cajón", () => {
     const renglones = [
-      ...renglonesDeMovimiento({ ...movimiento, tipo: "EGRESO", cajon: "EFECTIVO", monto: 8_000 }),
-      ...renglonesDeMovimiento({ ...movimiento, id: 2, tipo: "INGRESO", cajon: "BANCO", monto: 3_000 }),
+      ...renglonesDeMovimiento({ ...movimiento, tipo: "EGRESO", monto: 8_000 }),
+      ...renglonesDeMovimiento({ ...movimiento, id: 2, tipo: "INGRESO", cuentaId: 1, monto: 3_000 }),
+      ...renglonesDeMovimiento({ ...movimiento, id: 3, tipo: "EGRESO", monto: 9_999, anuladoEn: new Date() }),
     ]
     expect(totalesPorCajon(renglones)).toEqual({ EFECTIVO: { ingreso: 0, egreso: 8_000 }, BANCO: { ingreso: 3_000, egreso: 0 } })
+  })
+
+  it("un anulado se sigue viendo con quién, cuándo y por qué, pero no suma", () => {
+    const en = new Date("2026-10-07T15:05:00Z")
+    const [anulado] = renglonesDeMovimiento({ ...movimiento, tipo: "EGRESO", anuladoEn: en, anuladoPor: "Roberto", motivoAnulacion: "Lo cargué dos veces" })
+    expect(anulado).toMatchObject({ origen: "movimiento", anulacion: { en, por: "Roberto", motivo: "Lo cargué dos veces" } })
+    expect(totalesPorCajon([anulado])).toEqual({ EFECTIVO: { ingreso: 0, egreso: 0 }, BANCO: { ingreso: 0, egreso: 0 } })
+    expect(ingresosPorSeccion([anulado]).predio.EFECTIVO).toBe(0)
+  })
+
+  it("una transferencia a otra caja entra en esa caja; retiros y aportes de socios salen y entran", () => {
+    const pase = renglonesDeMovimiento({ ...movimiento, tipo: "TRANSFERENCIA", seccion: "reservas", destinoSeccion: "predio" })
+    expect(pase.map((renglon) => [renglon.seccion, renglon.cajon, renglon.sentido])).toEqual([
+      ["reservas", "EFECTIVO", "egreso"],
+      ["predio", "EFECTIVO", "ingreso"],
+    ])
+    expect(renglonesDeMovimiento({ ...movimiento, tipo: "RETIRO_SOCIO" })[0].sentido).toBe("egreso")
+    expect(renglonesDeMovimiento({ ...movimiento, tipo: "APORTE_SOCIO", concepto: "Sueldos" })[0]).toMatchObject({ sentido: "ingreso", concepto: "Sueldos · Depósito" })
   })
 })
 

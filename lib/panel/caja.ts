@@ -3,6 +3,7 @@ import type { FormaPago } from "@/generated/prisma/enums"
 import { totalDeCuenta } from "@/lib/panel/local"
 import {
   cajonDe,
+  cuenta,
   cajones,
   deudaDe,
   ingresosPorSeccion,
@@ -16,6 +17,7 @@ import {
   type Renglon,
   type Seccion,
 } from "@/lib/panel/libro-caja"
+import { efectoEn } from "@/lib/panel/tesoreria"
 import { aFechaDb, deFechaDb } from "@/lib/predio/fechas"
 import { db } from "@/lib/prisma"
 import { detalleDe } from "@/lib/reservas"
@@ -29,9 +31,9 @@ export function esFiltroDeCajon(valor: string | undefined): valor is FiltroDeCaj
 // Un cobro entra a la caja recién cuando el grupo llegó al predio (tiene un ingreso
 // marcado). Mientras la reserva está pendiente o confirmada sin llegar, no figura; si se
 // cancela, nunca.
-const cobroEnCaja = { reserva: { estado: { not: "CANCELADA" }, ingresoEn: { not: null } } } satisfies Prisma.PagoWhereInput
+export const cobroEnCaja = { reserva: { estado: { not: "CANCELADA" }, ingresoEn: { not: null } } } satisfies Prisma.PagoWhereInput
 
-const titularDe = (reserva: { institucion: string | null; cliente: { nombre: string; apellido: string } }) =>
+export const titularDe = (reserva: { institucion: string | null; cliente: { nombre: string; apellido: string } }) =>
   reserva.institucion ?? `${reserva.cliente.nombre} ${reserva.cliente.apellido}`
 
 const nombreDeForma = { EFECTIVO: "efectivo", DEBITO: "débito", TRANSFERENCIA: "transferencia" } as const
@@ -72,7 +74,7 @@ async function renglonesEntre(desde: string, hasta: string, incluidas: Seccion[]
           select: { id: true, local: true, fecha: true, mesa: true, titular: true, forma: true, cobradaEn: true, cobradaPor: true, items: { select: { precio: true, cantidad: true } } },
         })
       : [],
-    db().movimientoCaja.findMany({ where: { fecha: entre, seccion: { in: incluidas } } }),
+    db().movimientoCaja.findMany({ where: { fecha: entre, OR: [{ seccion: { in: incluidas } }, { destinoSeccion: { in: incluidas } }] } }),
   ])
 
   const cobros: Renglon[] = pagos.map((pago) => ({
@@ -113,38 +115,55 @@ async function renglonesEntre(desde: string, hasta: string, incluidas: Seccion[]
       },
     ]
   })
-  const manuales = movimientos.flatMap((movimiento) => renglonesDeMovimiento({ ...movimiento, fecha: deFechaDb(movimiento.fecha) }))
+  // Una transferencia entre cajas trae los dos renglones: queda solo el de las cajas pedidas.
+  const manuales = movimientos
+    .flatMap((movimiento) => renglonesDeMovimiento({ ...movimiento, fecha: deFechaDb(movimiento.fecha) }))
+    .filter((renglon) => incluidas.includes(renglon.seccion))
   return [...cobros, ...deLocales, ...manuales].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.hora.getTime() - a.hora.getTime())
 }
 
 /// Cuánto hay en cada cajón a una fecha, sumando toda la historia de las secciones pedidas.
-async function balancesAl(hasta: string, incluidas: Seccion[]): Promise<Record<Cajon, number>> {
+async function balancesAl(hasta: string, incluidas: Seccion[], cliente: Prisma.TransactionClient = db()): Promise<Record<Cajon, number>> {
   const hastaDb = aFechaDb(hasta)
   const locales = localesDe(incluidas)
-  const [cobros, cuentas, movimientos] = await Promise.all([
-    incluidas.includes("reservas") ? db().pago.groupBy({ by: ["forma"], where: { fecha: { lte: hastaDb }, ...cobroEnCaja }, _sum: { importe: true } }) : [],
+  const [cobros, cuentas, movimientos, cajas, cuentasBancarias] = await Promise.all([
+    incluidas.includes("reservas") ? cliente.pago.groupBy({ by: ["forma"], where: { fecha: { lte: hastaDb }, ...cobroEnCaja }, _sum: { importe: true } }) : [],
     locales.length
-      ? db().$queryRaw<{ forma: FormaPago | null; total: number | bigint | string | null }[]>`
+      ? cliente.$queryRaw<{ forma: FormaPago | null; total: number | bigint | string | null }[]>`
           SELECT c.forma AS forma, SUM(i.precio * i.cantidad) AS total
           FROM cuentas_de_mesa c JOIN cuenta_items i ON i.cuentaId = c.id
           WHERE c.estado = 'COBRADA' AND c.fecha <= ${hastaDb} AND c.local IN (${Prisma.join(locales)})
           GROUP BY c.forma`
       : [],
-    db().movimientoCaja.groupBy({ by: ["tipo", "cajon"], where: { fecha: { lte: hastaDb }, seccion: { in: incluidas } }, _sum: { monto: true } }),
+    cliente.movimientoCaja.groupBy({
+      by: ["tipo", "seccion", "cuentaId", "destinoSeccion", "destinoCuentaId"],
+      where: { fecha: { lte: hastaDb }, anuladoEn: null, OR: [{ seccion: { in: incluidas } }, { destinoSeccion: { in: incluidas } }] },
+      _sum: { monto: true },
+    }),
+    cliente.caja.findMany({ where: { seccion: { in: incluidas } }, select: { saldoInicial: true } }),
+    // El saldo inicial de las cuentas es de la Caja Principal.
+    incluidas.includes("predio") ? cliente.cuentaBancaria.aggregate({ _sum: { saldoInicial: true } }) : null,
   ])
-  const balance: Record<Cajon, number> = { EFECTIVO: 0, BANCO: 0 }
+  const balance: Record<Cajon, number> = {
+    EFECTIVO: cajas.reduce((suma, caja) => suma + caja.saldoInicial, 0),
+    BANCO: cuentasBancarias?._sum.saldoInicial ?? 0,
+  }
   for (const fila of cobros) balance[cajonDe(fila.forma)] += fila._sum.importe ?? 0
   for (const fila of cuentas) balance[cajonDe(fila.forma ?? "EFECTIVO")] += Number(fila.total ?? 0)
   for (const fila of movimientos) {
-    const monto = fila._sum.monto ?? 0
-    if (fila.tipo === "INGRESO") balance[fila.cajon] += monto
-    else if (fila.tipo === "EGRESO") balance[fila.cajon] -= monto
-    else {
-      balance[fila.cajon] -= monto
-      balance[fila.cajon === "EFECTIVO" ? "BANCO" : "EFECTIVO"] += monto
+    const movimiento = { ...fila, monto: fila._sum?.monto ?? 0, anuladoEn: null }
+    for (const seccion of incluidas) {
+      const efectivo = efectoEn(movimiento, { seccion, cuentaId: null })
+      balance.EFECTIVO += efectivo
+      balance.BANCO += efectoEn(movimiento, { seccion }) - efectivo
     }
   }
   return balance
+}
+
+/// El efectivo de una caja a una fecha. Con `cliente` se lee dentro de una transacción.
+export async function efectivoDeCaja(seccion: Seccion, hasta: string, cliente?: Prisma.TransactionClient) {
+  return (await balancesAl(hasta, [seccion], cliente)).EFECTIVO
 }
 
 /// El libro de una caja: la de una sección (reservas, restaurante, bar), con sus cobros y
@@ -257,6 +276,8 @@ export function tipoDeRenglon(renglon: Renglon) {
   if (renglon.origen === "cobro") return `Cobro de reserva · ${nombreDeForma[renglon.forma]}`
   if (renglon.origen === "cuenta") return `Cuenta de ${nombreDeSeccion[renglon.seccion].toLowerCase()} · ${nombreDeForma[renglon.forma]}`
   if (renglon.tipo === "TRANSFERENCIA") return renglon.sentido === "ingreso" ? "Pase entre cajones · entra" : "Pase entre cajones · sale"
+  if (renglon.tipo === "RETIRO_SOCIO") return "Retiro de socio"
+  if (renglon.tipo === "APORTE_SOCIO") return "Aporte de socio"
   return renglon.sentido === "ingreso" ? "Ingreso" : "Egreso"
 }
 
@@ -272,7 +293,7 @@ const fechaCorta = (iso: string) => iso.split("-").reverse().join("/")
 export function cajaEnCsv(renglones: Renglon[], resumen: Resumen, hasta: string, hora: (fecha: Date) => string) {
   const filas: (string | number)[][] = [
     ["Fecha", "Hora", "Sección", "Cajón", "Tipo", "Concepto", "Reserva", "Ingreso", "Egreso", "Cargó"],
-    ...renglones.map((renglon) => [
+    ...renglones.filter(cuenta).map((renglon) => [
       fechaCorta(renglon.fecha),
       hora(renglon.hora),
       nombreDeSeccion[renglon.seccion],

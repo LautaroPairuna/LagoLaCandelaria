@@ -22,7 +22,21 @@ const cobro: Renglon = {
 
 describe("cajaEnCsv", () => {
   it("lista los renglones y cierra con el resumen de cada cajón", () => {
-    const pase = renglonesDeMovimiento({ id: 3, tipo: "TRANSFERENCIA", cajon: "EFECTIVO", fecha: "2026-10-06", concepto: "Depósito", monto: 50_000, registradoPor: "Ana", creadoEn: new Date() })
+    const pase = renglonesDeMovimiento({
+      id: 3,
+      tipo: "TRANSFERENCIA",
+      cuentaId: null,
+      destinoSeccion: "predio",
+      destinoCuentaId: 1,
+      fecha: "2026-10-06",
+      rubro: null,
+      concepto: null,
+      detalle: "Depósito",
+      monto: 50_000,
+      registradoPor: "Ana",
+      creadoEn: new Date(),
+      anuladoEn: null,
+    })
     const resumen = [
       { id: "EFECTIVO" as const, nombre: "Caja · Efectivo", detalle: "", ingreso: 90_000, egreso: 50_000, balance: 40_000 },
       { id: "BANCO" as const, nombre: "Banco · Transferencia", detalle: "", ingreso: 50_000, egreso: 0, balance: 50_000 },
@@ -35,6 +49,16 @@ describe("cajaEnCsv", () => {
     expect(lineas.at(-3)).toBe("Resumen;;;Cajón;;;;Ingreso;Egreso;Balance al 07/10/2026")
     expect(lineas.at(-2)).toBe(";;;Caja · Efectivo;;;;90000;50000;40000")
     expect(lineas.at(-1)).toBe(";;;Banco · Transferencia;;;;50000;0;50000")
+  })
+
+  it("lo anulado no va al Excel", () => {
+    const [anulado] = renglonesDeMovimiento({
+      id: 4, tipo: "EGRESO", cuentaId: null, destinoSeccion: null, destinoCuentaId: null, fecha: "2026-10-06",
+      rubro: null, concepto: null, detalle: "Repetido", monto: 1_000, registradoPor: "Ana", creadoEn: new Date(), anuladoEn: new Date(),
+    })
+    const csv = cajaEnCsv([cobro, anulado], [], "2026-10-07", () => "10:00")
+    expect(csv).toContain("Escuela")
+    expect(csv).not.toContain("Repetido")
   })
 
   it("las cuentas de los locales dicen de qué local son", () => {
