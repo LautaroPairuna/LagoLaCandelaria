@@ -13,12 +13,15 @@ export const seccionesDeActividad = {
   actividades: "Actividades",
   usuarios: "Usuarios",
   sitio: "Sitio web",
+  mantenimiento: "Mantenimiento",
+  programacion: "Programación de actividades",
+  tesoreria: "Tesorería",
 } as const
 
 export type SeccionDeActividad = keyof typeof seccionesDeActividad
 
 // Las acciones que mueven plata: son las que muestra la Actividad de la caja.
-export const accionesDePlata = ["cobro", "cobro anulado", "movimiento", "movimiento borrado"]
+export const accionesDePlata = ["cobro", "cobro anulado", "movimiento", "movimiento borrado", "movimiento anulado"]
 
 export type DatosDeActividad = {
   usuario: string

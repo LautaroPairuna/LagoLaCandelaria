@@ -33,6 +33,9 @@ const colorDeSeccion: Record<SeccionDeActividad, string> = {
   actividades: "bg-[#e3f4f4] text-[#1d5c5c]",
   usuarios: "bg-[#fde9e7] text-[#a32020]",
   sitio: "bg-[#fdeee2] text-[#8a4512]",
+  mantenimiento: "bg-[#eef0e6] text-[#3d4a1f]",
+  programacion: "bg-[#e8f0ea] text-[#2f5d3a]",
+  tesoreria: "bg-[#e8f0ea] text-[#2f5d3a]",
 };
 
 function primero(valor: string | string[] | undefined) {
@@ -120,7 +123,7 @@ export default async function ActividadDelEquipo({ searchParams }: PageProps<"/p
             className="mt-1 block h-11 w-full rounded-xl border border-panel-line bg-white pr-3 pl-9 text-base text-panel-ink"
           />
         </label>
-        <button type="submit" className="h-11 w-full rounded-full sm:w-auto bg-panel-ink px-6 text-sm font-semibold text-white hover:bg-panel-tostado">
+        <button type="submit" className="h-11 w-full rounded-full sm:w-auto bg-panel-verde px-6 text-sm font-semibold text-white hover:bg-panel-tostado">
           Ver
         </button>
         {userId || texto || seccion ? (
@@ -138,7 +141,7 @@ export default async function ActividadDelEquipo({ searchParams }: PageProps<"/p
             aria-current={seccion === cual ? "true" : undefined}
             className={cn(
               "shrink-0 rounded-full border px-3 py-1 text-sm font-semibold whitespace-nowrap",
-              seccion === cual ? "border-panel-ink bg-panel-ink text-white" : "border-panel-line bg-white hover:border-panel-muted",
+              seccion === cual ? "border-panel-verde bg-panel-verde text-white" : "border-panel-line bg-white hover:border-panel-muted",
             )}
           >
             {cual ? seccionesDeActividad[cual] : "Todas las secciones"}

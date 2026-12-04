@@ -37,7 +37,7 @@ type Sesion = Awaited<ReturnType<typeof permisoParaAccion>>
 
 function comoAdmin(nombre: string, tarea: (cabeceras: Headers, yo: string, sesion: Sesion) => Promise<ResultadoUsuario>) {
   return accion(nombre, async () => {
-    const sesion = await permisoParaAccion("general")
+    const sesion = await permisoParaAccion("usuarios")
     return tarea(await headers(), sesion.user.id, sesion)
   })
 }
@@ -65,7 +65,7 @@ export async function crearUsuario(datos: z.input<typeof nuevoUsuario>): Promise
     })
     await guardarActividades(creado.user.id, entrada.roles, entrada.actividades)
     await anotar(sesion, { seccion: "usuarios", accion: "creó usuario", detalle: `Creó el usuario de ${entrada.nombre} (${entrada.email}) con ${entrada.roles.join(", ")}` })
-    revalidatePath("/panel/general/usuarios")
+    revalidatePath("/panel/usuarios")
     return { ok: true, password }
   })
 }
@@ -85,7 +85,7 @@ export async function cambiarRoles(userId: string, nuevos: string[], elegidas: s
       accion: "cambió permisos",
       detalle: `Dejó a ${await nombreDe(entrada.userId)} con ${entrada.roles.join(", ")}${entrada.roles.includes("profesor") ? ` (actividades: ${entrada.actividades.join(", ")})` : ""}`,
     })
-    revalidatePath("/panel/general/usuarios")
+    revalidatePath("/panel/usuarios")
     return { ok: true }
   })
 }
@@ -108,7 +108,7 @@ export async function cambiarAcceso(userId: string, habilitado: boolean): Promis
     if (habilitado) await auth().api.unbanUser({ body: { userId: id }, headers: cabeceras })
     else await auth().api.banUser({ body: { userId: id, banReason: "Deshabilitado desde el panel" }, headers: cabeceras })
     await anotar(sesion, { seccion: "usuarios", accion: habilitado ? "habilitó usuario" : "deshabilitó usuario", detalle: `${habilitado ? "Habilitó" : "Deshabilitó"} a ${await nombreDe(id)}` })
-    revalidatePath("/panel/general/usuarios")
+    revalidatePath("/panel/usuarios")
     return { ok: true }
   })
 }

@@ -27,13 +27,15 @@ const accionDeBarra = "grid size-10 place-items-center rounded-xl text-white/80 
 
 export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
   const sesion = await exigirSesion()
-  const paneles = panelesDe(sesion.user.role).map(({ id, nombre, href, listo }) => ({ id, nombre, href, listo }))
-  const rol = rolesDe(sesion.user.role).map((item) => etiquetaDeRol[item]).join(" · ")
+  const paneles = panelesDe(sesion.user.role).map(({ id, nombre, href, listo, bloque }) => ({ id, nombre, href, listo, bloque }))
+  const roles = rolesDe(sesion.user.role)
+  const rol = roles.includes("admin") ? "Dirección · ve todo" : roles.map((item) => etiquetaDeRol[item]).join(" · ")
 
   return (
     <div className="min-h-svh bg-panel text-panel-ink print:bg-white">
-      <aside className="print:hidden sticky top-0 z-30 flex flex-col gap-3 bg-panel-ink px-3 py-3 text-white lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 lg:gap-6 lg:overflow-y-auto lg:px-4 lg:py-6">
-        <div className="flex items-center gap-1">
+      {/* On large screens the header and the footer stay put: only the links scroll. */}
+      <aside className="print:hidden sticky top-0 z-30 flex flex-col gap-3 bg-panel-verde px-3 py-3 text-white lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 lg:gap-4 lg:px-4 lg:py-6">
+        <div className="flex shrink-0 items-center gap-1">
           <Link href="/panel" className="flex min-w-0 items-center gap-3 rounded-xl p-1 hover:bg-white/5">
             <LogoMark className="size-10 shrink-0 lg:size-11" />
             <span>
@@ -56,12 +58,11 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
           </div>
         </div>
 
-        <div className="space-y-2">
-          <p className="hidden px-3 text-[0.7rem] font-bold tracking-[0.16em] text-white/45 uppercase lg:block">Paneles</p>
+        <div className="min-w-0 lg:-mx-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:border-y lg:border-white/10 lg:px-2 lg:py-3 lg:[scrollbar-color:rgb(255_255_255/0.25)_transparent] lg:[scrollbar-width:thin]">
           <NavegacionPanel paneles={paneles} />
         </div>
 
-        <div className="mt-auto hidden space-y-4 lg:block">
+        <div className="hidden shrink-0 space-y-4 lg:block">
           <Link
             href="/"
             className="flex items-center gap-2 rounded-xl border border-white/20 px-3 py-2.5 text-sm font-semibold text-white/90 hover:bg-white/10"
