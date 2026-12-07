@@ -65,10 +65,14 @@ export function SiteHeader() {
         sobreVideo ? "bg-transparent text-cream" : "bg-cream text-ink shadow-[0_8px_24px_rgba(58,53,48,0.08)]",
       )}
     >
-      <div className="flex h-20 items-center justify-between gap-6 px-5 md:px-8 2xl:px-12">
-        <Link href="/" aria-label="Lago La Candelaria, inicio" className="flex h-16 shrink-0 items-center gap-3">
-          <LogoMark priority className="size-14 shrink-0" />
-          <span className="max-w-32 text-xs leading-tight font-bold tracking-[0.12em] uppercase sm:max-w-none sm:text-base sm:tracking-[0.14em] xl:text-sm 2xl:text-base">
+      <div className="flex h-20 items-center justify-between gap-3 px-4 sm:gap-6 sm:px-5 md:px-8 2xl:px-12">
+        <Link href="/" aria-label="Lago La Candelaria, inicio" className="flex h-16 min-w-0 shrink-0 items-center gap-3">
+          {/* Envuelto: el <picture> del logo es `contents` y sus <source> sumarían huecos al flex. */}
+          <span className="size-12 shrink-0 sm:size-14">
+            <LogoMark priority className="size-full" />
+          </span>
+          {/* En los celulares más angostos queda solo el logo, que ya lleva el nombre. */}
+          <span className="hidden max-w-32 text-xs min-[420px]:block leading-tight font-bold tracking-[0.12em] uppercase sm:max-w-none sm:text-base sm:tracking-[0.14em] xl:text-sm 2xl:text-base">
             Lago La Candelaria
           </span>
         </Link>
@@ -90,8 +94,8 @@ export function SiteHeader() {
           <BotonReservar className={cn("ml-4 h-12 px-6 2xl:ml-6", sobreVideo && "ring-2 ring-cream")} />
         </nav>
 
-        <div className="flex items-center gap-2 xl:hidden">
-          <BotonReservar className={cn("h-11 px-4 text-[0.95rem]", sobreVideo && "ring-2 ring-cream")} />
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 xl:hidden">
+          <BotonReservar className={cn("h-11 px-3.5 text-[0.95rem] sm:px-4", sobreVideo && "ring-2 ring-cream")} />
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
               render={

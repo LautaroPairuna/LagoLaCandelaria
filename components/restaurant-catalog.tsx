@@ -57,7 +57,7 @@ export function RestaurantCatalog({ items }: { items: RestaurantMenuItem[] }) {
         </p>
 
         <div className="mt-8 rounded-[1.7rem] bg-cream p-4 text-ink shadow-[0_24px_65px_rgba(22,8,10,0.3)] sm:p-7">
-          <div className="grid gap-4 border-b border-ink/10 pb-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+          <div className="grid grid-cols-1 gap-4 border-b border-ink/10 pb-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
             <label className="block">
               <span className="mb-2 block text-xs font-bold tracking-[0.13em] text-[#7b343b] uppercase">
                 Buscar en la carta

@@ -11,7 +11,7 @@ import { seoDePagina, seoDePaginas } from "@/lib/seo"
 export const metadata = seoDePagina({ ...seoDePaginas.propuestas, ruta: "/propuestas" })
 
 const botonWhatsapp =
-  "inline-flex h-12 items-center justify-center rounded-full bg-[#25D366] px-5 font-extrabold whitespace-nowrap text-[#05351c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream"
+  "inline-flex min-h-12 items-center justify-center rounded-full bg-[#25D366] px-5 py-2 text-center font-extrabold text-balance text-[#05351c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream"
 
 // La propuesta que llega por el enlace (?propuesta=...&opcion=...) la lee el recuadro en el
 // navegador, así la página sigue siendo estática.
