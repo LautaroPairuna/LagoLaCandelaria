@@ -250,6 +250,20 @@
   animation-delay: 0.32s;
 }
 
+/* El h1 de la portada es el LCP: sube pero no parte de opacidad 0. */
+.rise > .rise-visible {
+  animation-name: rise-visible;
+}
+
+@keyframes rise-visible {
+  from {
+    transform: translateY(16px);
+  }
+  to {
+    transform: none;
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;
@@ -279,6 +293,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rise > *,
+  .rise > .rise-visible,
   .portal-rise {
     animation: none;
   }

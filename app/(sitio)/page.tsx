@@ -2,10 +2,10 @@ import type { Metadata } from "next"
 import { MapPin } from "lucide-react"
 import { redirect } from "next/navigation"
 
+import { Foto } from "@/components/foto"
 import { PortalesInicio } from "@/components/portales-inicio"
 import { VideoFondo } from "@/components/video-fondo"
 import { contenidoDelSitio } from "@/lib/contenido/leer"
-import { fotoUrl } from "@/lib/fotos"
 import { seoDeInicio } from "@/lib/seo"
 
 export const metadata: Metadata = seoDeInicio()
@@ -28,15 +28,21 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   return (
     <main>
       <section className="hero-on-video relative flex min-h-svh flex-col overflow-hidden text-cream">
+        <Foto
+          src={inicio.videoPortada.poster}
+          alt=""
+          prioridad
+          sizes="100vw"
+          className="pointer-events-none absolute inset-0 size-full object-cover"
+        />
         <VideoFondo
           src={inicio.videoPortada.src}
-          poster={fotoUrl(inicio.videoPortada.poster, 1280)}
           className="pointer-events-none absolute inset-0 size-full object-cover"
         />
         <div aria-hidden className="hero-video-shade pointer-events-none absolute inset-0" />
         <div className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-center justify-center px-5 pt-24 pb-12 text-center md:px-8">
           <div className="rise">
-            <h1 className="font-display mx-auto max-w-4xl text-[clamp(2.4rem,6vw,5.2rem)] leading-[0.98] tracking-[-0.03em] text-cream">
+            <h1 className="rise-visible font-display mx-auto max-w-4xl text-[clamp(2.4rem,6vw,5.2rem)] leading-[0.98] tracking-[-0.03em] text-cream">
               {inicio.titulo}
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-lg font-semibold text-balance text-cream drop-shadow-[0_2px_10px_rgba(20,25,20,0.65)] sm:mt-6 sm:text-xl">

@@ -1,9 +1,10 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { revalidatePath, updateTag } from "next/cache"
 import { z } from "zod"
 
 import { Prisma } from "@/generated/prisma/client"
+import { ETIQUETA_PROGRAMACION } from "@/lib/cache-del-sitio"
 import { CLAVE_DE_PROGRAMACION, esquemaDeProgramacion, type Programacion } from "@/lib/contenido/programacion"
 import { accion, ErrorHumano, validar, type Resultado } from "@/lib/errores"
 import { anotar } from "@/lib/panel/actividad"
@@ -46,6 +47,7 @@ export async function guardarProgramacion(valor: Programacion, versionVista: str
       guardada = actualizada.actualizadoEn
     }
 
+    updateTag(ETIQUETA_PROGRAMACION)
     revalidatePath("/", "layout")
     await anotar(sesion, { seccion: "programacion", accion: "cambió la programación", detalle })
     return { ok: true, programacion, version: guardada.toISOString() }

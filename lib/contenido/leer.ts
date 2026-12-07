@@ -1,8 +1,10 @@
 import "server-only"
 
+import { unstable_cache } from "next/cache"
 import { connection } from "next/server"
 import { cache } from "react"
 
+import { ETIQUETA_CONTENIDO, ETIQUETA_PROGRAMACION, SEGUNDOS_DE_CACHE_DEL_SITIO } from "@/lib/cache-del-sitio"
 import { esquemaDe } from "@/lib/contenido/campos"
 import { aplicarFicha, fichasDeActividades, fichasDeEstadias } from "@/lib/contenido/fichas"
 import { seccionesEstudiantilesCon } from "@/lib/contenido/estudiantiles"
@@ -18,13 +20,28 @@ export function validarSeccion(clave: string, valor: unknown) {
   return esquemaDe(definicion.campos).parse(valor) as unknown
 }
 
+/// Las filas se cachean por etiqueta: si la base falla, el error sale del caché (no se guarda)
+/// y quien llama muestra lo de fábrica. Solo las claves del sitio: la tesorería y la programación
+/// comparten la tabla pero no se cachean acá.
+const filasDelContenido = unstable_cache(
+  async () => db().contenido.findMany({ where: { clave: { in: registro.map((definicion) => definicion.clave) } }, select: { clave: true, valor: true } }),
+  ["sitio-contenido"],
+  { tags: [ETIQUETA_CONTENIDO], revalidate: SEGUNDOS_DE_CACHE_DEL_SITIO },
+)
+
+const filaDeLaProgramacion = unstable_cache(
+  async () => (await db().contenido.findUnique({ where: { clave: CLAVE_DE_PROGRAMACION }, select: { valor: true } })) ?? null,
+  ["sitio-programacion"],
+  { tags: [ETIQUETA_PROGRAMACION], revalidate: SEGUNDOS_DE_CACHE_DEL_SITIO },
+)
+
 /// Lo guardado desde el panel, sección por sección. Una sección que no se guardó nunca, o
 /// que quedó vieja frente a lo que el sitio espera, se muestra con lo que trae el código.
 export const contenidoDelSitio = cache(async (): Promise<ContenidoDelSitio> => {
   await connection()
   let filas: { clave: string; valor: unknown }[] = []
   try {
-    filas = await db().contenido.findMany({ select: { clave: true, valor: true } })
+    filas = await filasDelContenido()
   } catch (error) {
     console.error(`[contenido] no se pudo leer, se muestra el contenido de fábrica: ${error instanceof Error ? error.message.slice(0, 200) : String(error)}`)
   }
@@ -56,7 +73,7 @@ export async function seccionesEstudiantilesDelSitio() {
 export const programacionDelSitio = cache(async (): Promise<Programacion> => {
   await connection()
   try {
-    const fila = await db().contenido.findUnique({ where: { clave: CLAVE_DE_PROGRAMACION }, select: { valor: true } })
+    const fila = await filaDeLaProgramacion()
     if (!fila) return programacionDeFabrica
     const leida = programacionGuardada(fila.valor)
     if (leida === programacionDeFabrica) console.error("[contenido] la programación guardada no es válida, se muestra la de fábrica")

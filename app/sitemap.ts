@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next"
 
 import { categories, stays } from "@/lib/categories"
+import { reglamentos } from "@/lib/reglamentos"
 import { urlSitio } from "@/lib/url-sitio"
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -17,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/cotizar",
     ...categories.map((category) => `/categorias/${category.slug}`),
     ...stays.map((stay) => `/estadia/${stay.slug}`),
+    ...Object.keys(reglamentos).map((tipo) => `/reglamento/${tipo}`),
   ]
   return rutas.map((ruta) => ({ url: `${urlSitio}${ruta}` }))
 }

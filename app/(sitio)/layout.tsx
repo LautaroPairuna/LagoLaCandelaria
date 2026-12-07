@@ -4,10 +4,10 @@ import { RevelarAlBajar } from "@/components/revelar-al-bajar"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { contenidoDelSitio, seccionesEstudiantilesDelSitio } from "@/lib/contenido/leer"
-import { leerPrecios } from "@/lib/precios"
+import { leerPreciosDelSitio } from "@/lib/precios"
 
 export default async function SitioLayout({ children }: LayoutProps<"/">) {
-  const [contenido, estudiantiles, precios] = await Promise.all([contenidoDelSitio(), seccionesEstudiantilesDelSitio(), leerPrecios()])
+  const [contenido, estudiantiles, precios] = await Promise.all([contenidoDelSitio(), seccionesEstudiantilesDelSitio(), leerPreciosDelSitio()])
   return (
     <ProveedorDeContenido contenido={{ contacto: contenido.contacto, propuestas: contenido.propuestas, estudiantiles, precios }}>
       <DatosEstructurados contacto={contenido.contacto} />

@@ -1,6 +1,8 @@
 export const place = "Tristán Suárez, partido de Ezeiza"
 export const hectares = "27 hectáreas"
-export const direccion = "Blas Parera 6100, Tristán Suárez"
+export const calle = "Blas Parera 6100"
+export const localidad = "Tristán Suárez"
+export const direccion = `${calle}, ${localidad}`
 
 export const nav = [
   { href: "/propuestas", label: "Propuestas" },

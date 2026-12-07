@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react"
 
+import { debeCargarElVideo, type ConexionDelNavegador } from "./video-fondo-conexion"
+
 export function VideoFondo({
   src,
   poster,
@@ -9,7 +11,7 @@ export function VideoFondo({
   diferido = false,
 }: {
   src: string
-  poster: string
+  poster?: string
   className?: string
   diferido?: boolean
 }) {
@@ -17,15 +19,22 @@ export function VideoFondo({
 
   useEffect(() => {
     const video = ref.current
-    if (!video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (!video) return
+    const conexion = (navigator as Navigator & { connection?: ConexionDelNavegador }).connection
+    if (!debeCargarElVideo({ reducirMovimiento: window.matchMedia("(prefers-reduced-motion: reduce)").matches, conexion })) return
 
     const reproducir = () => {
       if (!video.getAttribute("src")) video.src = src
       video.play().catch(() => undefined)
     }
     if (!diferido) {
-      reproducir()
-      return
+      // No compite con la carga inicial: arranca recién cuando la página terminó de cargar.
+      if (document.readyState === "complete") {
+        reproducir()
+        return
+      }
+      window.addEventListener("load", reproducir, { once: true })
+      return () => window.removeEventListener("load", reproducir)
     }
 
     const observador = new IntersectionObserver(

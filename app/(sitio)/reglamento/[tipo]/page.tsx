@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
+import { MigasJsonLd } from "@/components/migas-json-ld"
 import { PageHero } from "@/components/page-hero"
 import { ReglamentoVista } from "@/components/visita/reglamento"
 import { contenidoDelSitio } from "@/lib/contenido/leer"
@@ -26,6 +27,7 @@ export default async function ReglamentoPage({ params }: PageProps<"/reglamento/
   const titulo = (await contenidoDelSitio()).reglamentos[tipo].titulo
   return (
     <main className="bg-foam text-ink">
+      <MigasJsonLd migas={[{ nombre: "Inicio", ruta: "/" }, { nombre: titulo, ruta: `/reglamento/${tipo}` }]} />
       <PageHero kicker="Antes de venir" title={titulo}>
         Leelo antes de la visita: vale para todos los integrantes de la reserva.
       </PageHero>

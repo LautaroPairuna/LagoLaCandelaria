@@ -1,7 +1,8 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { revalidatePath, updateTag } from "next/cache"
 
+import { ETIQUETA_PRECIOS } from "@/lib/cache-del-sitio"
 import { accion, validar, type Resultado } from "@/lib/errores"
 import { anotar } from "@/lib/panel/actividad"
 import { permisoParaAccion } from "@/lib/panel/sesion"
@@ -15,6 +16,7 @@ export async function guardarPreciosDelPanel(pedido: Precios): Promise<Resultado
     const sesion = await permisoParaAccion("general")
     const precios = validar(esquemaDePrecios, pedido)
     await guardarPrecios(precios)
+    updateTag(ETIQUETA_PRECIOS)
     revalidatePath("/", "layout")
     await anotar(sesion, {
       seccion: "sitio",

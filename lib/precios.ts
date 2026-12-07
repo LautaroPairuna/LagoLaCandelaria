@@ -1,5 +1,7 @@
+import { unstable_cache } from "next/cache"
 import { z } from "zod"
 
+import { ETIQUETA_PRECIOS, SEGUNDOS_DE_CACHE_DEL_SITIO } from "@/lib/cache-del-sitio"
 import { db } from "@/lib/prisma"
 import { preciosPorDefecto, type Precios } from "@/lib/predio/tarifas"
 
@@ -23,6 +25,10 @@ export async function leerPrecios(): Promise<Precios> {
     return preciosPorDefecto
   }
 }
+
+/// Para mostrar los precios en el sitio: cacheados, se vencen al guardarlos desde el panel.
+/// Las reservas NO la usan: cotizan con `leerPrecios`, siempre fresca.
+export const leerPreciosDelSitio = unstable_cache(leerPrecios, ["sitio-precios"], { tags: [ETIQUETA_PRECIOS], revalidate: SEGUNDOS_DE_CACHE_DEL_SITIO })
 
 export async function guardarPrecios(precios: Precios) {
   const valor = JSON.stringify(esquemaDePrecios.parse(precios))

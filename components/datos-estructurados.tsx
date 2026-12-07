@@ -1,9 +1,17 @@
 import { canalesDe, telefonosDe } from "@/lib/contenido/derivados"
 import type { Contacto } from "@/lib/contenido/secciones"
-import { mapPoint } from "@/lib/site"
+import { calle, localidad, mapPoint } from "@/lib/site"
 import { urlSitio } from "@/lib/url-sitio"
 
 const redes = ["facebook", "instagram", "youtube", "tiktok"]
+
+export const direccionPostal = {
+  "@type": "PostalAddress",
+  streetAddress: calle,
+  addressLocality: localidad,
+  addressRegion: "Buenos Aires",
+  addressCountry: "AR",
+}
 
 export function DatosEstructurados({ contacto }: { contacto: Contacto }) {
   const negocio = {
@@ -18,12 +26,7 @@ export function DatosEstructurados({ contacto }: { contacto: Contacto }) {
     image: `${urlSitio}/opengraph-image.jpg`,
     telephone: telefonosDe(contacto).map((telefono) => telefono.href.replace("tel:", "")),
     email: contacto.email,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Tristán Suárez",
-      addressRegion: "Buenos Aires",
-      addressCountry: "AR",
-    },
+    address: direccionPostal,
     geo: { "@type": "GeoCoordinates", latitude: mapPoint.lat, longitude: mapPoint.lng },
     sameAs: canalesDe(contacto).filter((channel) => redes.includes(channel.id)).map((channel) => channel.href),
   }
