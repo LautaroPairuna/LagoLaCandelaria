@@ -64,7 +64,7 @@ export function CategoryDetail({
           style={{ objectPosition: category.banner.position ?? "center" }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/78 via-black/30 to-black/25" />
-        <div className="relative z-10 mx-auto w-full max-w-[1280px] px-5 pt-32 pb-12 md:px-8 md:pb-16">
+        <div className="relative z-10 mx-auto w-full max-w-[1600px] px-5 pt-32 pb-12 md:px-8 md:pb-16">
           <p className="text-sm">
             <Link href={collectionHref} className="text-cream/90 underline-offset-4 hover:underline">
               ← {collectionLabel}
@@ -79,7 +79,7 @@ export function CategoryDetail({
         </div>
       </header>
 
-      <section data-revelar className="mx-auto max-w-[1280px] px-5 py-14 md:px-8 md:py-20">
+      <section data-revelar className="mx-auto max-w-[1600px] px-5 py-14 md:px-8 md:py-20">
         <p className="max-w-3xl text-lg leading-relaxed text-ink/85 md:text-xl">{category.intro}</p>
         <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {category.facts.map((fact) => {
@@ -109,7 +109,7 @@ export function CategoryDetail({
         </nav>
       </section>
 
-      <section data-revelar aria-labelledby="detalle" className="mx-auto max-w-[1280px] px-5 pb-6 md:px-8">
+      <section data-revelar aria-labelledby="detalle" className="mx-auto max-w-[1600px] px-5 pb-6 md:px-8">
         <h2 id="detalle" className="font-display text-4xl tracking-tight md:text-5xl">
           Cómo se hace
         </h2>
@@ -121,7 +121,7 @@ export function CategoryDetail({
       </section>
 
       <section data-revelar className="border-t border-ink/10 bg-cream">
-        <div className="mx-auto grid max-w-[1280px] gap-12 px-5 py-16 md:grid-cols-2 md:px-8 md:py-20">
+        <div className="mx-auto grid max-w-[1600px] gap-12 px-5 py-16 md:grid-cols-2 md:px-8 md:py-20">
           <div>
             <p className="kicker">Infraestructura</p>
             <h2 className="font-display mt-3 text-4xl tracking-tight">Con qué se brinda</h2>
@@ -153,7 +153,7 @@ export function CategoryDetail({
 
       {canReserve && category.reserve ? (
         <section data-revelar className="texture-contour text-cream">
-          <div className="mx-auto flex max-w-[1280px] flex-col items-start gap-6 px-5 py-16 md:px-8 md:py-24">
+          <div className="mx-auto flex max-w-[1600px] flex-col items-start gap-6 px-5 py-16 md:px-8 md:py-24">
             <h2 className="font-display max-w-3xl text-3xl leading-[1.05] tracking-tight md:text-4xl">
               Cuando esta sea la opción, sigue la reserva.
             </h2>
@@ -205,7 +205,7 @@ function InformativeDetail({
           style={{ objectPosition: category.banner.position ?? "center" }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/28 to-black/15" />
-        <div className="relative z-10 mx-auto w-full max-w-[1280px] px-5 pt-28 pb-12 md:px-8 md:pb-16">
+        <div className="relative z-10 mx-auto w-full max-w-[1600px] px-5 pt-28 pb-12 md:px-8 md:pb-16">
           <p className="text-sm">
             <Link href={collectionHref} className="text-cream/90 underline-offset-4 hover:underline">
               ← {collectionLabel}
@@ -378,7 +378,7 @@ function OthersList({
   compact?: boolean
 }) {
   return (
-    <section data-revelar className={`mx-auto max-w-[1280px] px-5 md:px-8 ${compact ? "py-8" : "py-14"}`}>
+    <section data-revelar className={`mx-auto max-w-[1600px] px-5 md:px-8 ${compact ? "py-8" : "py-14"}`}>
       <p className="kicker">{othersLabel}</p>
       <ul className="mt-3 border-t border-ink/15">
         {others.map((item) => (

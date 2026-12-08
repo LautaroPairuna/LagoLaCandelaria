@@ -2,7 +2,13 @@ import { horariosParaLaWeb, textoDeDias, textoDeHorario, type Programacion } fro
 
 /// Los horarios de las actividades de Finde en familia y Bungalows, como salen de
 /// Programación de actividades. Las que están en pausa no aparecen.
-export function HorariosDeActividades({ programacion, horarioDelPredio }: { programacion: Programacion; horarioDelPredio?: string }) {
+export function HorariosDeActividades({
+  programacion,
+  horarioDelPredio,
+}: {
+  programacion: Programacion
+  horarioDelPredio?: string
+}) {
   const actividades = horariosParaLaWeb(programacion)
   return (
     <div>

@@ -21,7 +21,7 @@ export default async function ActividadesPage() {
       <PageHero kicker={encabezado.kicker} title={encabezado.titulo}>
         {encabezado.texto}
       </PageHero>
-      <div className="mx-auto max-w-[1280px] px-5 pb-20 md:px-8">
+      <div className="mx-auto max-w-[1600px] px-5 pb-20 md:px-8">
         <TarjetasConFoto tarjetas={tarjetas} />
       </div>
     </main>

@@ -25,7 +25,7 @@ export default async function ContactoPage() {
         {encabezado.texto}
       </PageHero>
 
-      <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-6 px-5 pb-20 md:px-8 lg:grid-cols-2 lg:gap-8">
+      <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-6 px-5 pb-20 md:px-8 lg:grid-cols-2 lg:gap-8">
         <section data-revelar aria-label="Cómo llegar" className="relative flex min-h-[26rem] flex-col lg:min-h-[32rem]">
           <PlaceMap />
           <div className="pointer-events-none absolute bottom-5 left-5 z-10 max-w-[18rem] rounded-[1rem] bg-white p-4 shadow-[0_14px_34px_rgba(20,36,16,0.22)]">

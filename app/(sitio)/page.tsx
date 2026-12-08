@@ -40,7 +40,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           className="pointer-events-none absolute inset-0 size-full object-cover"
         />
         <div aria-hidden className="hero-video-shade pointer-events-none absolute inset-0" />
-        <div className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-center justify-center px-5 pt-24 pb-12 text-center md:px-8">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col items-center justify-center px-5 pt-24 pb-12 text-center md:px-8">
           <div className="rise">
             <h1 className="rise-visible font-display mx-auto max-w-4xl text-[clamp(2.4rem,6vw,5.2rem)] leading-[0.98] tracking-[-0.03em] text-cream">
               {inicio.titulo}

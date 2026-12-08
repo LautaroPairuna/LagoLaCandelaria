@@ -25,6 +25,7 @@ export type Inicio = {
   nosotrosTitulo: string
   nosotrosTexto: string
   fotosDelEquipo: { foto: FotoConTexto }[]
+  integrantes: { nombre: string; rol: string; foto: FotoConTexto }[]
   frasePie: string
   cierrePie: string
 }
@@ -91,6 +92,11 @@ export const contenidoPorDefecto: SeccionesFijas = {
       { foto: { src: "/equipo-predio.jpg", alt: "Equipo de Lago La Candelaria en el césped del predio, con remos, frente a la casa amarilla." } },
       { foto: { src: "/equipo-palestra.jpg", alt: "Equipo de Lago La Candelaria en la palestra, sobre la colchoneta roja." } },
       { foto: { src: "/equipo-juegos.jpg", alt: "Equipo de Lago La Candelaria junto a los juegos de madera del predio." } },
+    ],
+    integrantes: [
+      { nombre: "Puerta y recepción", rol: "", foto: { src: "/equipo-predio.jpg", alt: "Equipo de Lago La Candelaria en el césped del predio, con remos, frente a la casa amarilla." } },
+      { nombre: "Profes de aventura", rol: "", foto: { src: "/equipo-palestra.jpg", alt: "Equipo de Lago La Candelaria en la palestra, sobre la colchoneta roja." } },
+      { nombre: "Cuidado del predio", rol: "", foto: { src: "/equipo-juegos.jpg", alt: "Equipo de Lago La Candelaria junto a los juegos de madera del predio." } },
     ],
     frasePie: "Aventura y descanso entre amigos y familia.",
     cierrePie: "Nos vemos junto al lago.",
@@ -273,6 +279,22 @@ export const secciones: Record<ClaveFija, { nombre: string; descripcion: string;
       { tipo: "texto", clave: "nosotrosTitulo", etiqueta: "Título de «Nosotros»", max: 60 },
       { tipo: "texto", clave: "nosotrosTexto", etiqueta: "Texto de «Nosotros»", max: 320, multilinea: true },
       { tipo: "lista", clave: "fotosDelEquipo", etiqueta: "Fotos del equipo", ayuda: "Van pasando solas, en este orden.", item: "Foto", min: 1, max: 8, campos: [foto] },
+      {
+        tipo: "lista",
+        clave: "integrantes",
+        etiqueta: "Integrantes del equipo",
+        ayuda: "Opcional. Se ven en Nosotros, debajo del texto, con su foto, nombre y rol.",
+        item: "Persona",
+        min: 0,
+        max: 12,
+        titulo: "nombre",
+        opcional: true,
+        campos: [
+          texto("nombre", "Nombre", 60),
+          texto("rol", "Rol", 60, { ayuda: "Puerta, profe de kayak, restaurante…", opcional: true }),
+          { tipo: "foto", clave: "foto", etiqueta: "Foto", ayuda: "Opcional. Sin foto se ven las iniciales.", opcional: true },
+        ],
+      },
       { tipo: "texto", clave: "frasePie", etiqueta: "Frase del pie de página", max: 120 },
       { tipo: "texto", clave: "cierrePie", etiqueta: "Cierre del pie de página", max: 80 },
     ],

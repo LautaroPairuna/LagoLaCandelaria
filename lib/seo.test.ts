@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest"
 
 import { categories, stays } from "@/lib/categories"
-import { imagenDePagina, rutasConPortada, seoDeCategorias, seoDeEstadias, seoDeInicio, seoDelInicio, seoDePagina, seoDePaginas } from "@/lib/seo"
+import { deportes } from "@/lib/deportes"
+import { imagenDePagina, rutasConPortada, seoDeCategorias, seoDeDeportes, seoDeEstadias, seoDeInicio, seoDelInicio, seoDePagina, seoDePaginas } from "@/lib/seo"
 
 const todos = [
   { ruta: "/", ...seoDelInicioConSufijo() },
   ...Object.entries(seoDePaginas).map(([ruta, texto]) => ({ ruta: `/${ruta}`, ...texto })),
   ...Object.entries(seoDeCategorias).map(([slug, texto]) => ({ ruta: `/categorias/${slug}`, ...texto })),
   ...Object.entries(seoDeEstadias).map(([slug, texto]) => ({ ruta: `/estadia/${slug}`, ...texto })),
+  ...Object.entries(seoDeDeportes).map(([slug, texto]) => ({ ruta: `/deportes/${slug}`, ...texto })),
 ]
 
 function seoDelInicioConSufijo() {
@@ -20,6 +22,7 @@ describe("textos de SEO", () => {
   it("cada categoría y cada estadía del sitio tiene los suyos", () => {
     expect(categories.map((categoria) => categoria.slug).sort()).toEqual(Object.keys(seoDeCategorias).sort())
     expect(stays.map((estadia) => estadia.slug).sort()).toEqual(Object.keys(seoDeEstadias).sort())
+    expect(deportes.map((deporte) => deporte.slug).sort()).toEqual(Object.keys(seoDeDeportes).sort())
   })
 
   it("los títulos entran en el resultado de búsqueda (hasta 62 caracteres con el nombre)", () => {

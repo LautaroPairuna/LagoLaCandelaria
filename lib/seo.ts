@@ -21,6 +21,11 @@ const portadas: Record<string, string> = {
   "/categorias/bar": "/covers/restaurante.jpg",
   "/estadia/bungalows": "/covers/bungalows.jpg",
   "/estadia/pasar-el-dia": "/covers/lago.jpg",
+  "/deportes": "/covers/lago.jpg",
+  "/deportes/nado": "/covers/lago.jpg",
+  "/deportes/trekking": "/covers/canchas.jpg",
+  "/deportes/escalada": "/covers/parque-aereo.jpg",
+  "/deportes/kayak": "/covers/lago.jpg",
 }
 
 export function imagenDePagina(ruta: string, alt: string): Imagen {
@@ -105,6 +110,11 @@ export const seoDePaginas = {
     descripcion:
       "Restaurante, bar de playa, parrilla y gazebo en el predio de Tristán Suárez, junto al lago. También se puede traer la comida.",
   },
+  deportes: {
+    titulo: "Deportes en la naturaleza",
+    descripcion:
+      "Nado en aguas abiertas, trekking, escalada y kayak en el predio de Tristán Suárez. Sábados, domingos y feriados: reservá o armá tu actividad a medida.",
+  },
   cotizar: {
     titulo: "Cotizá tu visita",
     descripcion:
@@ -148,6 +158,11 @@ export const seoDeCategorias: Record<string, Texto> = {
     descripcion:
       "Parrillas numeradas, palapas del sector gazebo y una parrilla en cada bungalow, en el predio de Tristán Suárez. Para más de 18 personas, quincho.",
   },
+  gazebos: {
+    titulo: "Gazebos y palapas",
+    descripcion:
+      "Gazebos y palapas con sombra junto a la pileta y la playa, en el predio de Tristán Suárez, para pasar el día en familia o con tu grupo de amigos.",
+  },
   bar: {
     titulo: "Bar de playa y restaurante",
     descripcion:
@@ -170,5 +185,28 @@ export const seoDeEstadias: Record<string, Texto> = {
     titulo: "Pasar el día en el predio",
     descripcion:
       "Pasá el día en el predio de Tristán Suárez, de mañana a tarde y sin bungalow, carpa ni dormi: lago, parque aéreo, canchas y parrillas.",
+  },
+}
+
+export const seoDeDeportes: Record<string, Texto> = {
+  nado: {
+    titulo: "Nado en aguas abiertas",
+    descripcion:
+      "Entrená y nadá en el lago de Tristán Suárez, con guardavidas: clases, nado libre, grupos y travesías. Sábados, domingos y feriados.",
+  },
+  trekking: {
+    titulo: "Trekking y trail running",
+    descripcion:
+      "Circuito interpretativo de 2,5 km y senderos entre la arboleda y el lago, en Tristán Suárez: salidas guiadas, circuito libre y carreras de trail.",
+  },
+  escalada: {
+    titulo: "Escalada y boulder",
+    descripcion:
+      "Muro de escalada con 10 vías de 10 metros y boulder con colchones de caída, en Tristán Suárez: clases, práctica libre, grupos y competencias.",
+  },
+  kayak: {
+    titulo: "Kayak, stand up y canoa",
+    descripcion:
+      "Kayak individual y triple, stand up y canoas en el lago de Tristán Suárez: clases, remada libre, clubes, regatas y travesías, fines de semana y feriados.",
   },
 }

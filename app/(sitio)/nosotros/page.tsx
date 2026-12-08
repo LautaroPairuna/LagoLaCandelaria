@@ -8,6 +8,15 @@ import { cn } from "cn"
 
 export const metadata = seoDePagina({ ...seoDePaginas.nosotros, ruta: "/nosotros" })
 
+function iniciales(nombre: string) {
+  return nombre
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((parte) => parte[0]?.toUpperCase())
+    .join("")
+}
+
 export default async function NosotrosPage() {
   const { inicio, resenas } = await contenidoDelSitio()
   const [principal, ...otras] = inicio.fotosDelEquipo.map((item) => item.foto)
@@ -22,7 +31,7 @@ export default async function NosotrosPage() {
         Un predio familiar, cuidado todos los días por el equipo del Lago.
       </PageHero>
 
-      <div className="mx-auto max-w-[1280px] px-5 pb-20 md:px-8">
+      <div className="mx-auto max-w-[1600px] px-5 pb-20 md:px-8">
         <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-8">
           <div data-revelar="grupo" className={cn("grid gap-3", chicas.length ? "grid-cols-[2fr_1fr] grid-rows-2" : "")}>
             {principal ? (
@@ -52,6 +61,31 @@ export default async function NosotrosPage() {
             </a>
           </section>
         </div>
+
+        {inicio.integrantes.length ? (
+          <section data-revelar aria-labelledby="integrantes-titulo" className="mt-8 rounded-[1.4rem] bg-white p-6 shadow-[0_10px_28px_rgba(58,53,48,0.07)] md:p-8">
+            <h2 id="integrantes-titulo" className="font-display text-2xl tracking-tight">
+              Conocé al equipo
+            </h2>
+            <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 border-t border-ink/10 pt-6 sm:grid-cols-3 lg:grid-cols-4">
+              {inicio.integrantes.map((persona, indice) => (
+                <li key={`${persona.nombre}-${indice}`} className="flex flex-col text-center">
+                  {persona.foto.src ? (
+                    <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-xl bg-foam">
+                      <Foto src={persona.foto.src} alt={persona.foto.alt} sizes="(min-width: 1024px) 220px, (min-width: 640px) 30vw, 45vw" className="absolute inset-0 size-full object-cover" />
+                    </span>
+                  ) : (
+                    <span aria-hidden="true" className="flex aspect-[4/3] w-full items-center justify-center rounded-xl bg-foam font-display text-2xl text-text-muted">
+                      {iniciales(persona.nombre)}
+                    </span>
+                  )}
+                  <p className="mt-3 font-bold">{persona.nombre}</p>
+                  {persona.rol ? <p className="text-sm text-text-muted">{persona.rol}</p> : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         {destacadas.length ? (
           <ul data-revelar="grupo" aria-label="Opiniones en Google" className="mt-8 grid gap-4 md:grid-cols-3">

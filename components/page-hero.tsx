@@ -5,18 +5,26 @@ export function PageHero({
   kicker,
   title,
   children,
+  aside,
 }: {
   kicker: string
   title: React.ReactNode
   children?: React.ReactNode
+  /// Algo que va a la derecha del título en pantallas grandes (un recuadro de ayuda).
+  aside?: React.ReactNode
 }) {
   const repetido = typeof title === "string" && kicker.trim().toLowerCase() === title.trim().toLowerCase()
   return (
     <section className="bg-cream text-ink">
-      <div className="rise mx-auto max-w-[1280px] px-5 pt-28 pb-8 md:px-8 md:pt-32 md:pb-10">
-        {repetido ? null : <p className="kicker">{kicker}</p>}
-        <h1 className={`font-display max-w-3xl text-[clamp(2.2rem,4vw,3.4rem)] leading-[1] tracking-[-0.02em] ${repetido ? "" : "mt-3"}`}>{title}</h1>
-        {children ? <div className="mt-4 max-w-2xl text-lg leading-relaxed text-text-muted">{children}</div> : null}
+      <div className="rise mx-auto max-w-[1600px] px-5 pt-24 pb-6 md:px-8 md:pt-28 md:pb-7">
+        <div className={aside ? "flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-10" : undefined}>
+          <div className="min-w-0">
+            {repetido ? null : <p className="kicker">{kicker}</p>}
+            <h1 className={`font-display max-w-3xl text-[clamp(1.9rem,3vw,2.6rem)] leading-[1] tracking-[-0.02em] ${repetido ? "" : "mt-3"}`}>{title}</h1>
+            {children ? <div className="mt-3 max-w-2xl text-base leading-relaxed text-text-muted">{children}</div> : null}
+          </div>
+          {aside ? <div className="lg:shrink-0">{aside}</div> : null}
+        </div>
       </div>
     </section>
   )

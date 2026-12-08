@@ -18,6 +18,7 @@ export const slugsDeActividades = ["lago", "parque-aereo", "playa", "canchas"]
 
 export const fichasDeInstalaciones: { tipo: "categoria" | "estadia"; slug: string }[] = [
   { tipo: "categoria", slug: "parrillas" },
+  { tipo: "categoria", slug: "gazebos" },
   { tipo: "categoria", slug: "playa" },
   { tipo: "estadia", slug: "bungalows" },
   { tipo: "categoria", slug: "bar" },

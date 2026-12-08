@@ -38,6 +38,8 @@ export type CampoDeLista = Comun & {
   nombres?: string[]
   /// La clave del campo de texto que nombra a cada elemento en el panel.
   titulo?: string
+  /// Para una lista sumada después: lo guardado antes sin ella sigue valiendo y queda vacía.
+  opcional?: boolean
 }
 
 export type Campo = CampoDeTexto | CampoDeFoto | CampoDeVideo | CampoDeInterruptor | CampoDeGrupo | CampoDeLista
@@ -94,10 +96,11 @@ function esquemaDeCampo(campo: Campo): z.ZodType {
   if (campo.tipo === "interruptor") return z.boolean(`Elegí si «${campo.etiqueta}» va o no.`).default(campo.porDefecto)
   if (campo.tipo === "grupo") return esquemaDe(campo.campos)
   const item = esquemaDe(campo.campos)
-  return z
+  const lista = z
     .array(item)
     .min(campo.min, `Tiene que haber al menos ${campo.min} en «${campo.etiqueta}».`)
     .max(campo.max, `Hasta ${campo.max} en «${campo.etiqueta}».`)
+  return campo.opcional ? lista.default([]) : lista
 }
 
 export function esquemaDe(campos: Campo[]) {

@@ -20,6 +20,7 @@ describe("menú del sitio", () => {
     for (const slug of slugsDeActividades) expect(slugsDeCategorias).toContain(slug)
     expect(fichasDeInstalaciones).toEqual([
       { tipo: "categoria", slug: "parrillas" },
+      { tipo: "categoria", slug: "gazebos" },
       { tipo: "categoria", slug: "playa" },
       { tipo: "estadia", slug: "bungalows" },
       { tipo: "categoria", slug: "bar" },

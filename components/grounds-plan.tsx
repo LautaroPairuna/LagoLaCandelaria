@@ -30,7 +30,7 @@ export function GroundsPlan({ grounds }: { grounds: Grounds }) {
 
   return (
     <section data-revelar id="plano" className="scroll-mt-24 border-t border-ink/10 bg-[#e7f4dc] py-16 text-ink md:py-24">
-      <div className="mx-auto max-w-[1280px] px-5 md:px-8">
+      <div className="mx-auto max-w-[1600px] px-5 md:px-8">
         <p className="kicker">Plano</p>
         <h2 className="font-display mt-3 max-w-3xl text-3xl tracking-tight md:text-4xl">{grounds.title}</h2>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink/80">{grounds.lede}</p>

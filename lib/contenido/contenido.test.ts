@@ -90,6 +90,34 @@ describe("fotos subidas", () => {
     expect(esquemaDe(secciones.inicio.campos).parse(viejo)).toEqual(contenidoPorDefecto.inicio)
   })
 
+  it("un Inicio guardado antes de sumar los integrantes sigue valiendo, conserva lo editado y no tiene integrantes", () => {
+    const guardado: Partial<typeof contenidoPorDefecto.inicio> = { ...contenidoPorDefecto.inicio, titulo: "Editado por la dueña" }
+    delete guardado.integrantes
+    const leido = esquemaDe(secciones.inicio.campos).parse(guardado) as typeof contenidoPorDefecto.inicio
+    expect(leido.titulo).toBe("Editado por la dueña")
+    expect(leido.integrantes).toEqual([])
+  })
+
+  it("el Inicio por defecto trae 3 integrantes de ejemplo, cada uno con foto", () => {
+    const { integrantes } = contenidoPorDefecto.inicio
+    expect(integrantes).toHaveLength(3)
+    for (const persona of integrantes) {
+      expect(persona.nombre).not.toBe("")
+      expect(persona.foto.src).toMatch(/^\/equipo-.+\.jpg$/)
+      expect(persona.foto.alt).not.toBe("")
+    }
+    expect(esquemaDe(secciones.inicio.campos).safeParse(contenidoPorDefecto.inicio).success).toBe(true)
+  })
+
+  it("acepta integrantes con o sin foto y exige el nombre", () => {
+    const inicio = esquemaDe(secciones.inicio.campos)
+    const base = contenidoPorDefecto.inicio
+    const conLista = { ...base, integrantes: [{ nombre: "Santi", rol: "Profe de kayak", foto: { src: "", alt: "" } }] }
+    expect((inicio.parse(conLista) as typeof base).integrantes).toHaveLength(1)
+    const sinNombre = { ...base, integrantes: [{ nombre: "", rol: "Puerta", foto: { src: "", alt: "" } }] }
+    expect(inicio.safeParse(sinNombre).error?.issues[0]?.path).toEqual(["integrantes", 0, "nombre"])
+  })
+
   it("elige el WhatsApp según el tema: finde y bungalows a uno, colegios y deportes al otro", () => {
     const contacto = contenidoPorDefecto.contacto
     expect(whatsappDe(contacto)).toBe("https://wa.me/5491130091020")

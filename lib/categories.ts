@@ -929,6 +929,90 @@ export const categories: Category[] = [
     grounds,
   },
   {
+    slug: "gazebos",
+    title: "Gazebos y palapas",
+    kicker: "Sombra",
+    summary: "Sombra junto a la pileta y la playa.",
+    banner: {
+      src: "/activities/bungalows.jpg",
+      alt: "Gazebo de techo anaranjado en la pradera del predio, con el monte detrás.",
+      position: "center",
+    },
+    intro:
+      "La sombra del predio está en el campo, cerca del agua y del día de pileta. Hay dos variantes. El gazebo, un techo para quedarse cerca de la pileta. Y la palapa, con sombra, mesa y sillas. Son para estar: el fuego queda en las parrillas, que tienen su propia ficha.",
+    facts: [
+      {
+        id: "seguridad",
+        label: "Seguridad",
+        value: "Son sombra y mesa. El fuego queda en las parrillas.",
+      },
+      {
+        id: "edades",
+        label: "Edades",
+        value: "Para el grupo o la familia que pasa el día.",
+      },
+      {
+        id: "instructor",
+        label: "Instructor",
+        value: "Uso del sector, sin guía.",
+      },
+      {
+        id: "horario",
+        label: "Horario",
+        value: "Durante la visita. Findes y feriados, el predio abre de 10:00 a 19:00.",
+      },
+      {
+        id: "variantes",
+        label: "Variantes",
+        value: "Gazebo y palapa.",
+      },
+    ],
+    subactivities: [
+      {
+        slug: "gazebos",
+        name: "Gazebos",
+        chip: "Gazebo",
+        how: "Sombra cerca de la pileta. Es un techo en el campo para quedarse afuera, cerca del agua. Es para estar: el fuego queda en las parrillas.",
+        photos: [
+          {
+            src: "/activities/bungalows.jpg",
+            alt: "Gazebo de techo anaranjado en la pradera del predio, con el monte detrás.",
+            position: "center",
+          },
+        ],
+      },
+      {
+        slug: "palapas-de-sombra",
+        name: "Palapas",
+        chip: "Palapa",
+        how: "Sombra, mesa y sillas para el grupo, en el campo del predio y cerca del día de pileta. Se puede traer comida y bebida. El fuego queda en las parrillas.",
+        photos: [
+          {
+            src: "/activities/campamentos.jpg",
+            alt: "El mismo tipo de gazebo visto desde arriba, entre el campo, las carpas y el agua.",
+            position: "center 35%",
+          },
+        ],
+      },
+    ],
+    infrastructure: [
+      {
+        name: "Gazebos",
+        text: "Sombra cerca de la pileta, en el campo.",
+      },
+      {
+        name: "Palapas",
+        text: "Sombra, mesa y sillas para el grupo.",
+      },
+    ],
+    safetyTitle: "Seguridad e instrucciones",
+    safety: [
+      "Los gazebos y las palapas son sombra y mesa. El fuego queda en las parrillas.",
+      "Se puede traer comida y bebida. El restaurante está en el mismo predio.",
+      "Los findes y feriados el predio abre de 10:00 a 19:00.",
+    ],
+  },
+  {
     slug: "bar",
     title: "Bar y restaurante",
     kicker: "Mesa",

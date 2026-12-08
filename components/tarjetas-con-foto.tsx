@@ -4,34 +4,59 @@ import Link from "next/link"
 import { FotosQueCambian } from "@/components/fotos-que-cambian"
 import type { Photo } from "@/lib/categories"
 
-export type TarjetaConFoto = { href: string; titulo: string; detalle: string; fotos: Photo[] }
+/// `accion` reemplaza a la flecha por un botón propio (por ejemplo "Reservar"): la tarjeta
+/// sigue abriendo la ficha, y el botón queda por encima para hacer otra cosa.
+export type TarjetaConFoto = { href: string; titulo: string; detalle: string; fotos: Photo[]; accion?: React.ReactNode }
 
-export function TarjetasConFoto({ tarjetas }: { tarjetas: TarjetaConFoto[] }) {
+const tarjeta =
+  "tarjeta-foto group relative flex flex-col justify-end overflow-hidden rounded-[1.4rem] bg-ink text-cream shadow-[0_16px_40px_rgba(58,53,48,0.16)] ring-1 ring-black/5"
+const foco = "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-orange"
+
+/// `alto` pisa la proporción de las tarjetas (una clase de alto), para que quepan en la
+/// primera pantalla junto a otras cosas.
+export function TarjetasConFoto({ tarjetas, alto }: { tarjetas: TarjetaConFoto[]; alto?: string }) {
+  const cinco = tarjetas.length === 5
+  const proporcion = alto ?? `aspect-[3/4] ${cinco ? "xl:aspect-[5/8]" : ""}`
   return (
-    <ul data-revelar="grupo" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      {tarjetas.map((tarjeta, indice) => (
-        <li key={tarjeta.href}>
-          <Link
-            href={tarjeta.href}
-            className="tarjeta-foto group relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-[1.4rem] bg-ink text-cream shadow-[0_16px_40px_rgba(58,53,48,0.16)] ring-1 ring-black/5 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-orange"
-          >
+    <ul data-revelar="grupo" className={`grid gap-5 sm:grid-cols-2 ${cinco ? "lg:grid-cols-3 xl:grid-cols-5 xl:gap-4" : "lg:grid-cols-4"}`}>
+      {tarjetas.map((item, indice) => {
+        const contenido = (
+          <>
             <span className="tarjeta-foto__imagen absolute inset-0">
-              <FotosQueCambian fotos={tarjeta.fotos} retrasoMs={indice * 1000} sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" />
+              <FotosQueCambian fotos={item.fotos} retrasoMs={indice * 1000} sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" />
             </span>
             <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
             <span aria-hidden className="tarjeta-foto__velo absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0" />
-            <span className="relative flex items-end justify-between gap-3 p-5">
-              <span className="min-w-0">
-                <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-bold tracking-wide ring-1 ring-white/30 backdrop-blur-sm">{tarjeta.detalle}</span>
-                <span className="font-display mt-2.5 block text-[1.65rem] leading-[1.05] tracking-tight">{tarjeta.titulo}</span>
+            <span className={`relative flex gap-3 p-5 ${item.accion ? "flex-col items-start" : "items-end justify-between"} ${cinco ? "xl:gap-2 xl:p-4" : ""}`}>
+              <span className="min-w-0 max-w-full">
+                <span className="inline-block max-w-full truncate rounded-full bg-white/15 px-3 py-1 text-xs font-bold tracking-wide ring-1 ring-white/30 backdrop-blur-sm">{item.detalle}</span>
+                <span className={`font-display mt-2.5 block text-[1.65rem] leading-[1.05] tracking-tight [overflow-wrap:anywhere] ${cinco ? "xl:text-[1.3rem]" : ""}`}>{item.titulo}</span>
               </span>
-              <span aria-hidden className="tarjeta-foto__flecha grid size-11 shrink-0 place-items-center rounded-full bg-cream text-ink">
-                <ArrowRight className="size-5" />
-              </span>
+              {item.accion ? (
+                <span className="relative z-20 shrink-0">{item.accion}</span>
+              ) : (
+                <span aria-hidden className={`tarjeta-foto__flecha grid size-11 shrink-0 place-items-center rounded-full bg-cream text-ink ${cinco ? "xl:size-9" : ""}`}>
+                  <ArrowRight className="size-5" />
+                </span>
+              )}
             </span>
-          </Link>
-        </li>
-      ))}
+          </>
+        )
+        return (
+          <li key={item.href}>
+            {item.accion ? (
+              <div className={`${tarjeta} ${proporcion}`}>
+                <Link href={item.href} aria-label={item.titulo} className={`absolute inset-0 z-10 rounded-[1.4rem] ${foco}`} />
+                {contenido}
+              </div>
+            ) : (
+              <Link href={item.href} className={`${tarjeta} ${proporcion} ${foco}`}>
+                {contenido}
+              </Link>
+            )}
+          </li>
+        )
+      })}
     </ul>
   )
 }

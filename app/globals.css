@@ -158,6 +158,14 @@
   scroll-margin-top: 0;
 }
 
+/* Las tarjetas de Propuestas: en compu toman el alto que queda en la primera pantalla. */
+@media (min-width: 64rem) {
+  .alto-propuestas {
+    aspect-ratio: auto;
+    height: clamp(16rem, calc(100svh - 22rem), 36rem);
+  }
+}
+
 .hero-shade {
   background: var(--color-cream);
   color: var(--color-text);

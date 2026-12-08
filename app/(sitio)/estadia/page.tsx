@@ -16,7 +16,7 @@ export default async function EstadiaPage() {
         {encabezado.texto}
       </PageHero>
 
-      <div className="mx-auto max-w-[1280px] px-5 pb-20 md:px-8">
+      <div className="mx-auto max-w-[1600px] px-5 pb-20 md:px-8">
         <ul className="grid gap-6">
           {estadias.map((stay) => (
             <li key={stay.slug}>
