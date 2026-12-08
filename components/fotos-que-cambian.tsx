@@ -10,7 +10,8 @@ const INTERVALO_MS = 4000
 
 /// Las fotos de una tarjeta, una cada 4 segundos con fundido y un zoom lento. Cada tarjeta
 /// arranca con su propio retraso para que no cambien todas juntas.
-export function FotosQueCambian({ fotos, sizes, retrasoMs = 0 }: { fotos: Photo[]; sizes: string; retrasoMs?: number }) {
+/// `puntos` muestra arriba a la derecha un punto por foto, con el de la foto actual más largo.
+export function FotosQueCambian({ fotos, sizes, retrasoMs = 0, puntos = false }: { fotos: Photo[]; sizes: string; retrasoMs?: number; puntos?: boolean }) {
   const [actual, setActual] = useState(0)
 
   // El temporizador es un reloj externo: el efecto solo se suscribe y se limpia.
@@ -47,6 +48,13 @@ export function FotosQueCambian({ fotos, sizes, retrasoMs = 0 }: { fotos: Photo[
           />
         </span>
       ))}
+      {puntos && fotos.length > 1 ? (
+        <span className="absolute right-3 top-3 z-10 flex items-center gap-1 rounded-full bg-black/25 px-2 py-1.5 backdrop-blur-sm">
+          {fotos.map((foto, indice) => (
+            <span key={foto.src} className={cn("h-1.5 rounded-full bg-white transition-all duration-500", indice === actual ? "w-4" : "w-1.5 opacity-55")} />
+          ))}
+        </span>
+      ) : null}
     </span>
   )
 }

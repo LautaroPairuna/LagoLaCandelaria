@@ -1,13 +1,14 @@
 import Link from "next/link"
-import { Clock, Layers, Shield, UserRound, Users, type LucideIcon } from "lucide-react"
+import type { ReactNode } from "react"
+import { ArrowDown, ArrowLeft, CalendarDays, Clock, Layers, Shield, UserRound, Users, type LucideIcon } from "lucide-react"
 
 import { ButtonLink } from "@/components/button-link"
+import { CarruselDeFotos } from "@/components/carrusel-de-fotos"
 import { Foto } from "@/components/foto"
 import { GroundsPlan } from "@/components/grounds-plan"
-import { OfferLines } from "@/components/offer-lines"
 import { RestaurantCatalog, type RestaurantMenuItem } from "@/components/restaurant-catalog"
 import { reserveHref, type Category, type FactId, type Photo, type Subactivity } from "@/lib/categories"
-import styles from "@/components/activity-gallery.module.css"
+import { esFotoDeMuestra } from "@/lib/fotos"
 
 const factIcons: Record<FactId, LucideIcon> = {
   seguridad: Shield,
@@ -192,54 +193,41 @@ function InformativeDetail({
   otherBase: string
   restaurantMenu?: RestaurantMenuItem[]
 }) {
-  const categoryPhotos = [category.banner, ...category.subactivities.flatMap((item) => item.photos)]
+  const heroPhotos = fotosUnicas([category.banner, ...category.subactivities.flatMap((item) => item.photos)], 8, category.banner)
+  // 1-2 actividades o 4: dos columnas (cuadrícula pareja); 3 o 5+: tres columnas en pantallas grandes.
+  const items = category.subactivities.length
+  const datosClave: DatoClave[] = (["horario", "edades", "seguridad"] as const).flatMap((id) => {
+    const fact = category.facts.find((item) => item.id === id)
+    return fact ? [{ icono: factIcons[id], etiqueta: fact.label, valor: fact.value }] : []
+  })
+  const columns = items <= 2 || items === 4 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"
 
   return (
     <article className="bg-foam text-ink">
-      <header className="relative flex min-h-[440px] items-end overflow-hidden text-cream md:min-h-[min(62svh,640px)]">
-        <Foto
-          src={category.banner.src}
-          alt={category.banner.alt}
-          prioridad
-          className="absolute inset-0 size-full object-cover"
-          style={{ objectPosition: category.banner.position ?? "center" }}
+      <HeroFicha fotos={heroPhotos} etiqueta={`Fotos de ${category.title}`} elemento="header">
+        <FichaLateral
+          volverHref={collectionHref}
+          volverEtiqueta={collectionLabel}
+          kicker={category.kicker}
+          titulo={category.title}
+          resumen={category.summary}
+          datos={datosClave}
+          reservaHref={category.reserve ? reserveHref(category) : undefined}
+          verHref="#actividades-en-detalle"
+          verEtiqueta="Ver actividades"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/28 to-black/15" />
-        <div className="relative z-10 mx-auto w-full max-w-[1600px] px-5 pt-28 pb-12 md:px-8 md:pb-16">
-          <p className="text-sm">
-            <Link href={collectionHref} className="text-cream/90 underline-offset-4 hover:underline">
-              ← {collectionLabel}
-            </Link>
-          </p>
-          <p className="mt-6 text-xs font-semibold tracking-[0.2em] text-cream/80 uppercase">
-            {category.kicker}
-          </p>
-          <h1 className="font-display mt-3 max-w-4xl text-[clamp(2.2rem,4vw,3.4rem)] leading-[1] tracking-[-0.03em]">
-            {category.title}
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg leading-snug text-cream/90">{category.summary}</p>
-        </div>
-      </header>
+      </HeroFicha>
 
-      <div className="offer-world">
-        <OfferLines tiles={8} />
-        <div className="relative z-10">
-          <section data-revelar aria-label="Actividades en detalle">
-            <div>
-              {category.subactivities.map((item, index) => (
-                <ActivityGalleryCard
-                  key={item.slug}
-                  item={item}
-                  index={index}
-                  categoryTitle={category.title}
-                  categorySlug={category.slug}
-                  photoPool={categoryPhotos}
-                />
-              ))}
-            </div>
-          </section>
-        </div>
-      </div>
+      <section data-revelar aria-labelledby="actividades-en-detalle" className="mx-auto max-w-[1600px] px-5 py-12 md:px-8 md:py-16">
+        <h2 id="actividades-en-detalle" className="font-display text-3xl tracking-tight">
+          Actividades en detalle
+        </h2>
+        <ul className={`mt-6 grid gap-5 ${columns}`}>
+          {category.subactivities.map((item, index) => (
+            <ActivityCard key={item.slug} item={item} index={index} fallback={category.banner} />
+          ))}
+        </ul>
+      </section>
 
       {restaurantMenu ? <RestaurantCatalog items={restaurantMenu} /> : null}
 
@@ -250,82 +238,157 @@ function InformativeDetail({
   )
 }
 
+/// Cabecera de ficha en dos mitades: la ficha a la izquierda sobre fondo crema y el carrusel
+/// ocupando por completo la mitad derecha. En celular se apilan: foto abajo del header fijo y la ficha debajo.
+export function HeroFicha({
+  fotos,
+  etiqueta,
+  elemento: Elemento = "section",
+  children,
+}: {
+  fotos: Photo[]
+  etiqueta: string
+  elemento?: "header" | "section"
+  children: ReactNode
+}) {
+  return (
+    <Elemento className="bg-panel-verde text-cream md:grid md:min-h-[min(88svh,820px)] md:grid-cols-2">
+      <div className="relative mt-20 aspect-[4/3] md:order-2 md:mt-0 md:aspect-auto">
+        <CarruselDeFotos
+          fotos={fotos}
+          sizes="(min-width: 768px) 50vw, 100vw"
+          etiqueta={etiqueta}
+          prioridad
+          autoavance
+          controles="abajo"
+          className="absolute inset-0"
+        />
+      </div>
+      <div className="rise hero-ficha-texto px-5 py-8 md:order-1 md:flex md:flex-col md:pt-32 md:pr-12 md:pb-10">
+        {children}
+      </div>
+    </Elemento>
+  )
+}
+
+export type DatoClave = { icono: LucideIcon; etiqueta: string; valor: string }
+
+/// Columna izquierda de la ficha: título, datos clave, accesos y acciones.
+export function FichaLateral({
+  volverHref,
+  volverEtiqueta,
+  kicker,
+  titulo,
+  resumen,
+  datos,
+  reservaHref,
+  verHref,
+  verEtiqueta,
+}: {
+  volverHref: string
+  volverEtiqueta: string
+  kicker: string
+  titulo: string
+  resumen: string
+  datos: DatoClave[]
+  reservaHref?: string
+  verHref: string
+  verEtiqueta: string
+}) {
+  return (
+    <div className="flex flex-col gap-8 md:flex-1">
+      <Link href={volverHref} className="inline-flex items-center gap-2 self-start text-sm font-semibold text-cream/75 hover:text-cream">
+        <ArrowLeft className="size-4" aria-hidden />
+        {volverEtiqueta}
+      </Link>
+
+      <div>
+        <p className="text-xs font-semibold tracking-[0.2em] text-cream/65 uppercase">{kicker}</p>
+        <h1 className="font-display mt-3 text-[clamp(2.2rem,4vw,3.4rem)] leading-[1] tracking-[-0.03em]">{titulo}</h1>
+        <p className="mt-4 max-w-xl text-lg leading-relaxed text-cream/80">{resumen}</p>
+      </div>
+
+      {datos.length > 0 ? (
+        <div className="border-t border-white/15 pt-6">
+          <ul className={`grid max-w-xl gap-4 ${datos.length === 2 ? "sm:grid-cols-2" : ""}`}>
+            {datos.map((dato) => {
+              const Icono = dato.icono
+              return (
+                <li key={dato.etiqueta} className="flex items-start gap-3">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-cream">
+                    <Icono className="size-4" aria-hidden />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[0.7rem] font-semibold tracking-wide text-cream/60 uppercase">{dato.etiqueta}</p>
+                    <p className="line-clamp-2 text-sm leading-snug">{dato.valor}</p>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 md:mt-auto">
+        {reservaHref ? (
+          <Link
+            href={reservaHref}
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-orange px-6 font-extrabold whitespace-nowrap text-sobre-naranja shadow-[0_8px_22px_rgba(20,25,20,0.22)] transition hover:bg-orange-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
+          >
+            <CalendarDays className="size-[1.15em]" aria-hidden />
+            Reservar
+          </Link>
+        ) : null}
+        <a href={verHref} className="inline-flex items-center gap-2 text-sm font-semibold text-cream/75 hover:text-cream">
+          {verEtiqueta}
+          <ArrowDown className="size-4" aria-hidden />
+        </a>
+      </div>
+    </div>
+  )
+}
+
 function briefText(text: string) {
   const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) ?? [text]
   return sentences.slice(0, 2).join(" ").trim()
 }
 
-function ActivityGalleryCard({
-  item,
-  index,
-  categoryTitle,
-  categorySlug,
-  photoPool,
-}: {
-  item: Subactivity
-  index: number
-  categoryTitle: string
-  categorySlug: string
-  photoPool: Photo[]
-}) {
-  const photos: Photo[] = []
-  for (const photo of [...item.photos, ...photoPool]) {
-    if (!photos.some((candidate) => candidate.src === photo.src)) photos.push(photo)
-    if (photos.length === 4) break
+/// Fotos sin repetir y sin las de banco de imágenes. Si no queda ninguna, usa `respaldo`.
+function fotosUnicas(fotos: Photo[], maximo: number, respaldo: Photo) {
+  const elegidas: Photo[] = []
+  for (const foto of fotos) {
+    if (esFotoDeMuestra(foto.src) || elegidas.some((elegida) => elegida.src === foto.src)) continue
+    elegidas.push(foto)
+    if (elegidas.length === maximo) break
   }
-  const uniquePhotos = [...photos]
-  while (photos.length < 4 && uniquePhotos.length > 0) {
-    const repeated = uniquePhotos[photos.length % uniquePhotos.length]
-    if (!repeated) break
-    photos.push(repeated)
-  }
-  const visiblePhotos = photos.slice(0, 4)
-  const themes =
-    categorySlug === "bar"
-      ? [styles.wine, styles.sand]
-      : [styles.orange, styles.blue, styles.green, styles.coral]
-  const theme = themes[index % themes.length] ?? styles.orange
-  const fasteners = [styles.pin, styles.clip, styles.tape, styles.sticker]
-  const fastener = fasteners[index % fasteners.length] ?? styles.pin
+  return elegidas.length > 0 ? elegidas : [respaldo]
+}
+
+function ActivityCard({ item, index, fallback }: { item: Subactivity; index: number; fallback: Photo }) {
+  const photos = fotosUnicas(item.photos, 6, fallback)
 
   return (
-    <section data-revelar
+    <li
       id={item.slug}
-      data-photo-count={visiblePhotos.length}
-      className={`${styles.scene} ${theme} scroll-mt-24`}
+      className="scroll-mt-24 flex flex-col overflow-hidden rounded-[1.2rem] bg-white shadow-[0_10px_28px_rgba(58,53,48,0.08)] ring-1 ring-black/5"
     >
-      <div className={styles.photos}>
-        {visiblePhotos.map((photo, photoIndex) => {
-          return (
-            <div
-              key={`${item.slug}-${photoIndex}`}
-              className={`${styles.photoFrame} ${styles[`photo${photoIndex + 1}`]}`}
-            >
-              <span className={styles.photoTape} aria-hidden />
-              <Foto
-                src={photo.src}
-                alt={photo.alt}
-                sizes="(min-width: 768px) 50vw, 100vw"
-                className={styles.photo}
-                style={{ objectPosition: photo.position ?? "center" }}
-              />
-            </div>
-          )
-        })}
+      <CarruselDeFotos
+        fotos={photos}
+        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+        etiqueta={`Fotos de ${item.name}`}
+        className="aspect-[4/3]"
+      />
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-semibold text-lake-ink">0{index + 1}</span>
+          {item.chip ? (
+            <span className="rounded-full bg-lake-soft px-2.5 py-1 text-xs font-semibold text-lake-ink">{item.chip}</span>
+          ) : null}
+        </div>
+        <h2 className="font-display mt-2 text-2xl leading-tight tracking-tight">{item.name}</h2>
+        <p className="mt-2 text-base leading-relaxed text-ink/75">{briefText(item.how)}</p>
       </div>
-      <div
-        className={`${styles.copy} ${index % 2 === 1 ? styles.copyClockwise : styles.copyCounterClockwise}`}
-      >
-        <span className={`${styles.fastener} ${fastener}`} aria-hidden />
-        <p className="text-[0.68rem] font-semibold tracking-[0.16em] text-lake-ink uppercase">
-          0{index + 1} — {categoryTitle}
-        </p>
-        <h2 className="font-display mt-2 text-3xl leading-[1.05] tracking-tight md:text-4xl">
-          {item.name}
-        </h2>
-        <p className="mt-3 text-base leading-snug text-ink/75 md:text-lg">{briefText(item.how)}</p>
-      </div>
-    </section>
+    </li>
   )
 }
 

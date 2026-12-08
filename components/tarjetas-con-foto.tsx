@@ -31,7 +31,7 @@ export function TarjetasConFoto({ tarjetas, alto, variante = "foto" }: { tarjeta
               <Link href={item.href} className={`tarjeta-foto group flex h-full flex-col overflow-hidden rounded-[1.2rem] bg-white shadow-[0_10px_30px_rgba(58,53,48,0.08)] ring-1 ring-black/5 ${foco}`}>
                 <span className="relative block aspect-[4/3] overflow-hidden bg-ink">
                   <span className="tarjeta-foto__imagen absolute inset-0">
-                    <FotosQueCambian fotos={item.fotos} retrasoMs={indice * 1000} sizes="(min-width: 1280px) 20vw, (min-width: 640px) 33vw, 50vw" />
+                    <FotosQueCambian puntos fotos={item.fotos} retrasoMs={indice * 1000} sizes="(min-width: 1280px) 20vw, (min-width: 640px) 33vw, 50vw" />
                   </span>
                 </span>
                 <span className={`flex flex-col gap-1.5 p-5 ${cinco ? "xl:p-4" : ""}`}>
@@ -45,7 +45,7 @@ export function TarjetasConFoto({ tarjetas, alto, variante = "foto" }: { tarjeta
         const contenido = (
           <>
             <span className="tarjeta-foto__imagen absolute inset-0">
-              <FotosQueCambian fotos={item.fotos} retrasoMs={indice * 1000} sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" />
+              <FotosQueCambian puntos fotos={item.fotos} retrasoMs={indice * 1000} sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" />
             </span>
             <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
             <span aria-hidden className="tarjeta-foto__velo absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0" />

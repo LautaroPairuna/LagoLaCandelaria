@@ -90,13 +90,18 @@ export const fichasDeActividades = categories
 export const fichasDeEstadias = stays
 
 /// Las fotos que van pasando en la tarjeta de una ficha: la portada y la primera de cada
-/// actividad, hasta 4.
+/// actividad; si faltan, se completan con las demás fotos de las actividades. Hasta 4.
 export function fotosDeTarjeta(ficha: Category) {
   const fotos = [ficha.banner]
+  const sirve = (foto: Category["banner"]) => !esFotoDeMuestra(foto.src) && !fotos.some((elegida) => elegida.src === foto.src)
   for (const sub of ficha.subactivities) {
-    const foto = sub.photos.find((item) => !esFotoDeMuestra(item.src) && !fotos.some((elegida) => elegida.src === item.src))
+    const foto = sub.photos.find(sirve)
     if (foto) fotos.push(foto)
     if (fotos.length === 4) break
+  }
+  for (const foto of ficha.subactivities.flatMap((sub) => sub.photos)) {
+    if (fotos.length === 4) break
+    if (sirve(foto)) fotos.push(foto)
   }
   return fotos
 }

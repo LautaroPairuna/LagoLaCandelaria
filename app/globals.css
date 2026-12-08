@@ -307,22 +307,6 @@
   }
 }
 
-.offer-world {
-  position: relative;
-  overflow: hidden;
-}
-
-.offer-lines {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  pointer-events: none;
-}
-
 .offer-paper {
   position: absolute;
   inset: 0;
@@ -1180,4 +1164,11 @@
 }
 .leaflet-tooltip.pin-etiqueta::before {
   display: none;
+}
+
+/* Mitad izquierda de la cabecera de ficha: alinea el texto con el contenedor de 1600px. */
+@media (min-width: 768px) {
+  .hero-ficha-texto {
+    padding-left: max(2rem, calc((100vw - 1600px) / 2 + 2rem));
+  }
 }

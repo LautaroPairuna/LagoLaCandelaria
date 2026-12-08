@@ -72,5 +72,19 @@ describe("fotos de las tarjetas", () => {
     }
     expect(fotosDeTarjeta(categories.find((item) => item.slug === "parque-aereo")!).length).toBeGreaterThan(1)
   })
+
+  it("completa hasta 4 con otras fotos de las actividades cuando la primera pasada no alcanza", () => {
+    const foto = (src: string) => ({ src, alt: "" })
+    const base = categories[0]
+    const ficha = {
+      ...base,
+      banner: foto("/a/banner.jpg"),
+      subactivities: [
+        { ...base.subactivities[0], photos: [foto("/a/1.jpg"), foto("/a/2.jpg"), foto("/lago.jpg"), foto("/a/3.jpg"), foto("/a/4.jpg")] },
+      ],
+    }
+    const fotos = fotosDeTarjeta(ficha)
+    expect(fotos.map((item) => item.src)).toEqual(["/a/banner.jpg", "/a/1.jpg", "/a/2.jpg", "/a/3.jpg"])
+  })
 })
 
