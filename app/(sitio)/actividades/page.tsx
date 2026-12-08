@@ -22,7 +22,7 @@ export default async function ActividadesPage() {
         {encabezado.texto}
       </PageHero>
       <div className="mx-auto max-w-[1600px] px-5 pb-20 md:px-8">
-        <TarjetasConFoto tarjetas={tarjetas} />
+        <TarjetasConFoto tarjetas={tarjetas} variante="apaisada" />
       </div>
     </main>
   )

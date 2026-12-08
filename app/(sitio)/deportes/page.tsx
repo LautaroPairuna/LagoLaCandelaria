@@ -44,7 +44,7 @@ export default async function DeportesPage() {
       </section>
 
       <div className="mx-auto max-w-[1600px] px-5 pt-8 pb-20 md:px-8">
-        <TarjetasConFoto tarjetas={tarjetas} />
+        <TarjetasConFoto tarjetas={tarjetas} variante="apaisada" />
 
         <aside className="mt-10 flex flex-col gap-4 rounded-[1.4rem] bg-ink px-6 py-5 text-cream lg:flex-row lg:items-center lg:justify-between">
           <div>
