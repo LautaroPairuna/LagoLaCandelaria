@@ -2,11 +2,10 @@ import { AtSign, Mail, MapPin, MessageCircle, Phone, Settings } from "lucide-rea
 import Link from "next/link"
 import type { ReactNode } from "react"
 
-import { BotonReservar } from "@/components/site-header"
 import { LogoMark } from "@/components/logo-mark"
 import { canalesDe } from "@/lib/contenido/derivados"
 import type { Contacto, Inicio } from "@/lib/contenido/secciones"
-import { direccion, mapUrl, nav } from "@/lib/site"
+import { direccion, mapUrl } from "@/lib/site"
 
 const enlace = "underline-offset-4 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
 const titulo = "text-xs font-bold tracking-[0.16em] text-[#b9d3b4] uppercase"
@@ -17,28 +16,14 @@ export function SiteFooter({ inicio, contacto }: { inicio: Inicio; contacto: Con
 
   return (
     <footer className="relative z-20 bg-[#23402b] text-[#eef3ea]">
-      <div data-revelar="grupo" className="mx-auto grid max-w-[1600px] gap-10 px-5 py-12 md:grid-cols-2 md:px-8 md:py-16 lg:grid-cols-[1.4fr_0.8fr_1.2fr_1fr] 2xl:px-12">
+      <div data-revelar="grupo" className="mx-auto grid max-w-[1600px] gap-10 px-5 py-12 md:grid-cols-2 md:px-8 md:py-16 lg:grid-cols-[1.4fr_1.2fr_1fr] 2xl:px-12">
         <div>
           <Link href="/" className="inline-flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange">
             <LogoMark className="size-14" />
             <span className="text-sm font-bold tracking-[0.14em] uppercase">Lago La Candelaria</span>
           </Link>
           <p className="font-display mt-5 max-w-sm text-2xl leading-tight tracking-tight text-white">{inicio.frasePie}</p>
-          <BotonReservar className="mt-6 h-12 px-6" />
         </div>
-
-        <nav aria-label="Secciones del sitio">
-          <h2 className={titulo}>El lago</h2>
-          <ul className="mt-4 space-y-2.5">
-            {nav.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className={enlace}>
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
 
         <div>
           <h2 className={titulo}>Escribinos</h2>
